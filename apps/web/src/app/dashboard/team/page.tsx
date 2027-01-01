@@ -157,7 +157,7 @@ export default function TeamPage() {
             }}
           >
             <UserPlus className="h-4 w-4" />
-            Invite Member
+            {t('team.inviteBtn')}
           </Button>
         )}
       </div>

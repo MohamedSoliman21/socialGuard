@@ -327,7 +327,7 @@ export default function SecurityCenterPage() {
           disabled={verifyChainMutation.isPending}
         >
           <ShieldCheck className="h-4 w-4 text-[#0F5C4D]" />
-          {verifyChainMutation.isPending ? 'Verifying SHA-256 Chain...' : 'Verify Audit Chain'}
+          {verifyChainMutation.isPending ? 'Verifying SHA-256 Chain...' : t('security.verifyChain')}
         </Button>
       </div>
 
@@ -856,7 +856,7 @@ export default function SecurityCenterPage() {
                       href="/api/v1/security/audit-logs?limit=50&format=json"
                       download="socialguard-audit-chain.json"
                     >
-                      <Download className="h-3.5 w-3.5" /> Export JSON
+                      <Download className="h-3.5 w-3.5" /> {t('security.exportJson')}
                     </a>
                   </Button>
                   <Button variant="outline" size="sm" asChild>
@@ -864,7 +864,7 @@ export default function SecurityCenterPage() {
                       href="/api/v1/security/audit-logs?limit=50&format=csv"
                       download="socialguard-audit-chain.csv"
                     >
-                      <Download className="h-3.5 w-3.5" /> Export CSV
+                      <Download className="h-3.5 w-3.5" /> {t('security.exportCsv')}
                     </a>
                   </Button>
                 </div>

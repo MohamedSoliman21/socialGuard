@@ -137,13 +137,13 @@ export default function RegisterPage() {
 
               <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
                 <div className="space-y-1.5">
-                  <Label htmlFor="name">Full Name</Label>
+                  <Label htmlFor="name">{t('auth.fullName')}</Label>
                   <Input id="name" placeholder="Jane Doe" {...register('name')} />
                   {errors.name && <p className="text-xs text-[#B91C1C]">{errors.name.message}</p>}
                 </div>
 
                 <div className="space-y-1.5">
-                  <Label htmlFor="organizationName">Organization Name</Label>
+                  <Label htmlFor="organizationName">{t('auth.orgName')}</Label>
                   <Input
                     id="organizationName"
                     placeholder="Acme Security Corp"
@@ -155,13 +155,13 @@ export default function RegisterPage() {
                 </div>
 
                 <div className="space-y-1.5">
-                  <Label htmlFor="email">Work Email</Label>
+                  <Label htmlFor="email">{t('auth.workEmail')}</Label>
                   <Input id="email" type="email" placeholder="jane@acme.io" {...register('email')} />
                   {errors.email && <p className="text-xs text-[#B91C1C]">{errors.email.message}</p>}
                 </div>
 
                 <div className="space-y-1.5">
-                  <Label htmlFor="password">Strong Password</Label>
+                  <Label htmlFor="password">{t('auth.strongPassword')}</Label>
                   <Input
                     id="password"
                     type="password"
@@ -207,17 +207,17 @@ export default function RegisterPage() {
 
                 <Button type="submit" className="w-full" disabled={isSubmitting}>
                   <UserPlus className="h-4 w-4" />
-                  {isSubmitting ? 'Provisioning workspace...' : 'Create Workspace'}
+                  {isSubmitting ? 'Provisioning workspace...' : t('auth.createWorkspaceBtn')}
                 </Button>
               </form>
 
               <p className="mt-4 text-center text-xs text-[#66635C]">
-                Already have an account?{' '}
+                {t('auth.haveAccount')}{' '}
                 <Link
                   href="/login"
                   className="font-medium text-[#0F5C4D] hover:underline underline-offset-4"
                 >
-                  Sign in
+                  {t('nav.signIn')}
                 </Link>
               </p>
             </CardContent>

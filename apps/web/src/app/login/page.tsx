@@ -186,7 +186,7 @@ export default function LoginPage() {
 
               <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
                 <div className="space-y-1.5">
-                  <Label htmlFor="email">Work Email</Label>
+                  <Label htmlFor="email">{t('auth.workEmail')}</Label>
                   <Input
                     id="email"
                     type="email"
@@ -200,7 +200,7 @@ export default function LoginPage() {
                 </div>
 
                 <div className="space-y-1.5">
-                  <Label htmlFor="password">Password</Label>
+                  <Label htmlFor="password">{t('auth.password')}</Label>
                   <Input
                     id="password"
                     type="password"
@@ -215,7 +215,7 @@ export default function LoginPage() {
 
                 <Button type="submit" className="w-full" disabled={isSubmitting}>
                   <Lock className="h-3.5 w-3.5" />
-                  {isSubmitting ? 'Verifying credentials...' : 'Sign In'}
+                  {isSubmitting ? t('auth.verifying') : t('auth.signInBtn')}
                 </Button>
               </form>
 
@@ -224,7 +224,7 @@ export default function LoginPage() {
                   <span className="w-full border-t border-[#E5E2DC]" />
                 </div>
                 <div className="relative flex justify-center text-[10.5px] uppercase tracking-[0.06em]">
-                  <span className="bg-white px-2.5 text-[#716E67]">Or authenticate via SSO</span>
+                  <span className="bg-white px-2.5 text-[#716E67]">{t('auth.orSso')}</span>
                 </div>
               </div>
 
@@ -236,18 +236,16 @@ export default function LoginPage() {
                 disabled={oidcLoading}
               >
                 <KeyRound className="h-3.5 w-3.5 text-[#0F5C4D]" />
-                {oidcLoading
-                  ? 'Completing PKCE S256 handshake...'
-                  : 'Sign in with OIDC SSO (PKCE S256)'}
+                {oidcLoading ? 'Completing PKCE S256 handshake...' : t('auth.oidcBtn')}
               </Button>
 
               <p className="text-center text-xs text-[#66635C] pt-1">
-                Need a new organization?{' '}
+                {t('auth.needOrg')}{' '}
                 <Link
                   href="/register"
                   className="font-medium text-[#0F5C4D] hover:underline underline-offset-4"
                 >
-                  Create account
+                  {t('auth.createAccount')}
                 </Link>
               </p>
             </CardContent>
@@ -258,7 +256,7 @@ export default function LoginPage() {
             <div className="flex items-center justify-between gap-2">
               <span className="inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-[0.05em] text-[#57554F]">
                 <Users className="h-3.5 w-3.5 text-[#0F5C4D]" />
-                Seeded Reviewer Accounts
+                {t('auth.seededAccounts')}
               </span>
               <span className="font-mono text-[10.5px] text-[#716E67]">
                 Pass: <strong className="text-[#141413]">SocialGuard!2026</strong>

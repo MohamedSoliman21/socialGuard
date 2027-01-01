@@ -287,7 +287,13 @@ export default function SocialAccountsPage() {
           >
             <div className="space-y-1.5">
               <Label htmlFor="platform">Platform</Label>
-              <SelectNative id="platform" {...form.register('platform')}>
+              <SelectNative
+                id="platform"
+                value={form.watch('platform')}
+                onChange={(e) =>
+                  form.setValue('platform', e.target.value as ConnectFormOutput['platform'])
+                }
+              >
                 {SOCIAL_PLATFORMS.map((p) => (
                   <option key={p} value={p}>
                     {PLATFORM_META[p]?.label ?? p}

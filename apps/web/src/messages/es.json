@@ -31,6 +31,7 @@
     "oidcBtn": "Iniciar sesión con OIDC SSO (PKCE S256)",
     "needOrg": "¿Necesitas una nueva organización?",
     "createAccount": "Crear cuenta",
+    "seededAccounts": "Cuentas de Demostración",
     "registerTitle": "Crea tu organización",
     "registerDesc": "Aprovisiona un espacio multi-inquilino aislado con registro de auditoría completo.",
     "fullName": "Nombre Completo",
@@ -76,6 +77,9 @@
     "kpiChannels": "Canales Conectados",
     "kpiSecurity": "Seguridad y Cola IA",
     "chartTitle": "Velocidad de Interacción (14 Días)",
+    "fullAnalytics": "Analítica Completa",
+    "viewAll": "Ver todo",
+    "openSecurityCenter": "Abrir Centro de Seguridad",
     "upcomingTitle": "Próximas Programadas",
     "auditTitle": "Actividad Reciente de Auditoría Inmutable"
   },
@@ -90,6 +94,9 @@
     "title": "Publicaciones y Calendario",
     "subtitle": "Redacta, programa y publica contenido aislado por inquilino con filtrado de seguridad IA.",
     "createBtn": "Crear Publicación",
+    "searchPlaceholder": "Buscar publicaciones por título, contenido o etiqueta...",
+    "allStatuses": "Todos los Estados",
+    "allPlatforms": "Todas las Plataformas",
     "listView": "Lista",
     "calendarView": "Calendario"
   },
@@ -97,13 +104,20 @@
     "eyebrow": "Telemetría de Audiencia",
     "title": "Analítica de Interacción",
     "subtitle": "Métricas de rendimiento por inquilino en todos los canales conectados con exportación CSV segura.",
-    "exportCsv": "Exportar CSV"
+    "exportCsv": "Exportar CSV",
+    "last7Days": "Últimos 7 días",
+    "last30Days": "Últimos 30 días",
+    "last90Days": "Últimos 90 días"
   },
   "developers": {
     "eyebrow": "Plataforma de Desarrolladores · REST / GraphQL / OAuth 2.0",
     "title": "API y Desarrolladores",
     "subtitle": "Credenciales API con permisos mínimos, clientes OAuth 2.0/OIDC, docs REST v1 y explorador GraphQL endurecido.",
-    "createKeyBtn": "Crear Clave API"
+    "createKeyBtn": "Crear Clave API",
+    "tabKeys": "Credenciales API",
+    "tabOauth": "Apps OAuth 2.0 / OIDC",
+    "tabRest": "Docs REST API",
+    "tabGraphql": "Explorador GraphQL"
   },
   "aiAgents": {
     "eyebrow": "Model Context Protocol · Límite IA de Mínimo Privilegio",
@@ -115,7 +129,9 @@
     "eyebrow": "Telemetría SOC · Registro de Auditoría Inmutable",
     "title": "Centro de Seguridad",
     "subtitle": "Telemetría de amenazas por inquilino, postura de autenticación, sesiones activas, inventario API y cadena SHA-256.",
-    "verifyChain": "Verificar Cadena de Auditoría"
+    "verifyChain": "Verificar Cadena de Auditoría",
+    "exportJson": "Exportar JSON",
+    "exportCsv": "Exportar CSV"
   },
   "team": {
     "eyebrow": "Identidad y Control de Acceso",

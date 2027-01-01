@@ -221,7 +221,7 @@ export default function AiAgentsPage() {
               : 'BYOK: Not Configured'}
           </Badge>
           <Button variant="outline" size="sm" asChild>
-            <Link href="/dashboard/settings">Configure BYOK Key</Link>
+            <Link href="/dashboard/settings">{t('aiAgents.configureByok')}</Link>
           </Button>
         </div>
       </div>

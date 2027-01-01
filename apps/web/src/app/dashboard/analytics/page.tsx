@@ -118,9 +118,9 @@ export default function AnalyticsPage() {
             onChange={(e) => setDays(e.target.value)}
             aria-label="Date range"
           >
-            <option value="7">Last 7 days</option>
-            <option value="30">Last 30 days</option>
-            <option value="90">Last 90 days</option>
+            <option value="7">{t('analytics.last7Days')}</option>
+            <option value="30">{t('analytics.last30Days')}</option>
+            <option value="90">{t('analytics.last90Days')}</option>
           </SelectNative>
           <SelectNative
             className="w-40"
@@ -128,7 +128,7 @@ export default function AnalyticsPage() {
             onChange={(e) => setPlatform(e.target.value)}
             aria-label="Platform filter"
           >
-            <option value="">All Platforms</option>
+            <option value="">{t('posts.allPlatforms')}</option>
             {SOCIAL_PLATFORMS.map((p) => (
               <option key={p} value={p}>
                 {PLATFORM_META[p]?.label ?? p}
@@ -138,7 +138,7 @@ export default function AnalyticsPage() {
           <Button variant="outline" size="sm" asChild>
             <a href={exportUrl} download="socialguard-analytics.csv">
               <Download className="h-3.5 w-3.5" />
-              Export CSV
+              {t('analytics.exportCsv')}
             </a>
           </Button>
         </div>

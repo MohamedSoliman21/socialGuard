@@ -99,7 +99,7 @@ export default function OverviewPage() {
             <Button variant="outline" size="sm" asChild>
               <Link href="/dashboard/accounts">
                 <Share2 className="h-3.5 w-3.5" />
-                Connect Account
+                {t('overview.connectAccount')}
               </Link>
             </Button>
           )}
@@ -107,7 +107,7 @@ export default function OverviewPage() {
             <Button size="sm" asChild>
               <Link href="/dashboard/posts">
                 <Plus className="h-3.5 w-3.5" />
-                Create Post
+                {t('overview.createPost')}
               </Link>
             </Button>
           )}
@@ -129,7 +129,7 @@ export default function OverviewPage() {
             <Card>
               <CardHeader className="flex flex-row items-center justify-between pb-2">
                 <span className="font-mono text-[10.5px] font-medium uppercase tracking-[0.06em] text-[#66635C]">
-                  Scheduled Posts
+                  {t('overview.kpiScheduled')}
                 </span>
                 <CalendarClock className="h-4 w-4 text-[#0F5C4D]" />
               </CardHeader>
@@ -146,7 +146,7 @@ export default function OverviewPage() {
             <Card>
               <CardHeader className="flex flex-row items-center justify-between pb-2">
                 <span className="font-mono text-[10.5px] font-medium uppercase tracking-[0.06em] text-[#66635C]">
-                  30d Impressions
+                  {t('overview.kpiImpressions')}
                 </span>
                 <Eye className="h-4 w-4 text-[#0F5C4D]" />
               </CardHeader>
@@ -163,7 +163,7 @@ export default function OverviewPage() {
             <Card>
               <CardHeader className="flex flex-row items-center justify-between pb-2">
                 <span className="font-mono text-[10.5px] font-medium uppercase tracking-[0.06em] text-[#66635C]">
-                  Connected Channels
+                  {t('overview.kpiChannels')}
                 </span>
                 <Share2 className="h-4 w-4 text-[#3B6E8C]" />
               </CardHeader>
@@ -180,7 +180,7 @@ export default function OverviewPage() {
             <Card>
               <CardHeader className="flex flex-row items-center justify-between pb-2">
                 <span className="font-mono text-[10.5px] font-medium uppercase tracking-[0.06em] text-[#66635C]">
-                  Security & AI Queue
+                  {t('overview.kpiSecurity')}
                 </span>
                 <ShieldAlert
                   className={
@@ -207,14 +207,14 @@ export default function OverviewPage() {
             <Card className="lg:col-span-2">
               <CardHeader className="flex flex-row items-center justify-between border-b border-[#EFECE6] pb-4">
                 <div>
-                  <CardTitle>Engagement Velocity (14 Days)</CardTitle>
+                  <CardTitle>{t('overview.chartTitle')}</CardTitle>
                   <CardDescription>
                     Tenant-isolated impressions and audience interactions
                   </CardDescription>
                 </div>
                 <Button variant="ghost" size="sm" asChild>
                   <Link href="/dashboard/analytics">
-                    Full Analytics <ArrowUpRight className="h-3.5 w-3.5" />
+                    {t('overview.fullAnalytics')} <ArrowUpRight className="h-3.5 w-3.5" />
                   </Link>
                 </Button>
               </CardHeader>
@@ -291,11 +291,11 @@ export default function OverviewPage() {
             <Card className="flex flex-col">
               <CardHeader className="flex flex-row items-center justify-between border-b border-[#EFECE6] pb-4">
                 <div>
-                  <CardTitle>Upcoming Scheduled</CardTitle>
+                  <CardTitle>{t('overview.upcomingTitle')}</CardTitle>
                   <CardDescription>Next posts in your publishing queue</CardDescription>
                 </div>
                 <Button variant="ghost" size="sm" asChild>
-                  <Link href="/dashboard/posts">View all</Link>
+                  <Link href="/dashboard/posts">{t('overview.viewAll')}</Link>
                 </Button>
               </CardHeader>
               <CardContent className="p-0 flex-1">
@@ -346,7 +346,7 @@ export default function OverviewPage() {
             <Card>
               <CardHeader className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-[#EFECE6] pb-4">
                 <div>
-                  <CardTitle>Recent Tamper-Evident Audit Activity</CardTitle>
+                  <CardTitle>{t('overview.auditTitle')}</CardTitle>
                   <CardDescription>
                     Cryptographically hash-chained security events for this tenant
                   </CardDescription>
@@ -358,7 +358,7 @@ export default function OverviewPage() {
                     </Link>
                   </Button>
                   <Button variant="outline" size="sm" asChild>
-                    <Link href="/dashboard/security">Open Security Center</Link>
+                    <Link href="/dashboard/security">{t('overview.openSecurityCenter')}</Link>
                   </Button>
                 </div>
               </CardHeader>

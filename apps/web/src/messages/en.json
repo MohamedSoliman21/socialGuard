@@ -31,6 +31,7 @@
     "oidcBtn": "Sign in with OIDC SSO (PKCE S256)",
     "needOrg": "Need a new organization?",
     "createAccount": "Create account",
+    "seededAccounts": "Seeded Reviewer Accounts",
     "registerTitle": "Create your organization",
     "registerDesc": "Provision a dedicated multi-tenant workspace with full audit logging enabled.",
     "fullName": "Full Name",
@@ -76,6 +77,9 @@
     "kpiChannels": "Connected Channels",
     "kpiSecurity": "Security & AI Queue",
     "chartTitle": "Engagement Velocity (14 Days)",
+    "fullAnalytics": "Full Analytics",
+    "viewAll": "View all",
+    "openSecurityCenter": "Open Security Center",
     "upcomingTitle": "Upcoming Scheduled",
     "auditTitle": "Recent Tamper-Evident Audit Activity"
   },
@@ -90,6 +94,9 @@
     "title": "Posts & Schedule",
     "subtitle": "Draft, schedule, and publish tenant-isolated social content with AI safety screening.",
     "createBtn": "Create Post",
+    "searchPlaceholder": "Search posts by title, content, or tag...",
+    "allStatuses": "All Statuses",
+    "allPlatforms": "All Platforms",
     "listView": "List",
     "calendarView": "Calendar"
   },
@@ -97,13 +104,20 @@
     "eyebrow": "Audience Telemetry",
     "title": "Engagement Analytics",
     "subtitle": "Tenant-scoped performance metrics across connected channels with formula-safe CSV export.",
-    "exportCsv": "Export CSV"
+    "exportCsv": "Export CSV",
+    "last7Days": "Last 7 days",
+    "last30Days": "Last 30 days",
+    "last90Days": "Last 90 days"
   },
   "developers": {
     "eyebrow": "Developer Platform · REST / GraphQL / OAuth 2.0",
     "title": "API & Developers",
     "subtitle": "Scoped API credentials, OAuth 2.0/OIDC clients, REST API v1 docs, and hardened GraphQL explorer.",
-    "createKeyBtn": "Create API Key"
+    "createKeyBtn": "Create API Key",
+    "tabKeys": "API Credentials",
+    "tabOauth": "OAuth 2.0 / OIDC Apps",
+    "tabRest": "REST API Docs",
+    "tabGraphql": "GraphQL Explorer"
   },
   "aiAgents": {
     "eyebrow": "Model Context Protocol · Least-Privilege AI Boundary",
@@ -115,7 +129,9 @@
     "eyebrow": "SOC Telemetry · Tamper-Evident Audit Ledger",
     "title": "Security Center",
     "subtitle": "Tenant-scoped threat telemetry, authentication posture, active sessions, API inventory, and SHA-256 hash-chained audit logs.",
-    "verifyChain": "Verify Audit Chain"
+    "verifyChain": "Verify Audit Chain",
+    "exportJson": "Export JSON",
+    "exportCsv": "Export CSV"
   },
   "team": {
     "eyebrow": "Identity & Access Control",

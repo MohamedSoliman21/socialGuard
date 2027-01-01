@@ -31,6 +31,7 @@
     "oidcBtn": "الدخول عبر OIDC SSO (PKCE S256)",
     "needOrg": "تحتاج إلى مؤسسة جديدة؟",
     "createAccount": "إنشاء حساب",
+    "seededAccounts": "حسابات العرض التجريبية",
     "registerTitle": "إنشاء مؤسستك",
     "registerDesc": "أنشئ مساحة عمل متعددة المستأجرين معزولة مع تفعيل سجل التدقيق الكامل.",
     "fullName": "الاسم الكامل",
@@ -76,6 +77,9 @@
     "kpiChannels": "القنوات المتصلة",
     "kpiSecurity": "الأمان وطابور الذكاء الاصطناعي",
     "chartTitle": "وتيرة التفاعل (14 يوماً)",
+    "fullAnalytics": "التحليلات الكاملة",
+    "viewAll": "عرض الكل",
+    "openSecurityCenter": "فتح مركز الأمان",
     "upcomingTitle": "المجدولة القادمة",
     "auditTitle": "أحدث أنشطة سجل التدقيق المقاوم للتلاعب"
   },
@@ -90,6 +94,9 @@
     "title": "المنشورات والجدولة",
     "subtitle": "كتابة وجدولة ونشر المحتوى المعزول لكل مؤسسة مع فحص أمان الذكاء الاصطناعي.",
     "createBtn": "إنشاء منشور",
+    "searchPlaceholder": "ابحث في المنشورات بالعنوان أو المحتوى أو الوسم...",
+    "allStatuses": "جميع الحالات",
+    "allPlatforms": "جميع المنصات",
     "listView": "قائمة",
     "calendarView": "التقويم"
   },
@@ -97,13 +104,20 @@
     "eyebrow": "قياسات الجمهور",
     "title": "تحليلات التفاعل",
     "subtitle": "مؤشرات الأداء المعزولة للمؤسسة عبر القنوات المتصلة مع تصدير CSV آمن.",
-    "exportCsv": "تصدير CSV"
+    "exportCsv": "تصدير CSV",
+    "last7Days": "آخر 7 أيام",
+    "last30Days": "آخر 30 يوماً",
+    "last90Days": "آخر 90 يوماً"
   },
   "developers": {
     "eyebrow": "منصة المطورين · REST / GraphQL / OAuth 2.0",
     "title": "الواجهات والمطورون",
     "subtitle": "مفاتيح API محدودة الصلاحيات، وتطبيقات OAuth 2.0/OIDC، ومستكشف GraphQL محصّن.",
-    "createKeyBtn": "إنشاء مفتاح API"
+    "createKeyBtn": "إنشاء مفتاح API",
+    "tabKeys": "مفاتيح API",
+    "tabOauth": "تطبيقات OAuth 2.0 / OIDC",
+    "tabRest": "توثيق REST API",
+    "tabGraphql": "مستكشف GraphQL"
   },
   "aiAgents": {
     "eyebrow": "بروتوكول MCP · حدود ذكاء اصطناعي بأقل صلاحيات",
@@ -115,7 +129,9 @@
     "eyebrow": "قياسات SOC · سجل تدقيق مقاوم للتلاعب",
     "title": "مركز الأمان",
     "subtitle": "رصد التهديدات، حالة المصادقة، الجلسات النشطة، مفاتيح API، وسلسلة تدقيق SHA-256.",
-    "verifyChain": "التحقق من سلسلة التدقيق"
+    "verifyChain": "التحقق من سلسلة التدقيق",
+    "exportJson": "تصدير JSON",
+    "exportCsv": "تصدير CSV"
   },
   "team": {
     "eyebrow": "إدارة الهوية والصلاحيات",

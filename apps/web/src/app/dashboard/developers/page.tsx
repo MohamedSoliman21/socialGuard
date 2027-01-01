@@ -269,17 +269,17 @@ export default function DevelopersPage() {
             }}
           >
             <Plus className="h-4 w-4" />
-            Create API Key
+            {t('developers.createKeyBtn')}
           </Button>
         )}
       </div>
 
       <Tabs defaultValue="keys">
         <TabsList>
-          <TabsTrigger value="keys">API Credentials</TabsTrigger>
-          <TabsTrigger value="oauth">OAuth 2.0 / OIDC Apps</TabsTrigger>
-          <TabsTrigger value="rest">REST API Docs</TabsTrigger>
-          <TabsTrigger value="graphql">GraphQL Explorer</TabsTrigger>
+          <TabsTrigger value="keys">{t('developers.tabKeys')}</TabsTrigger>
+          <TabsTrigger value="oauth">{t('developers.tabOauth')}</TabsTrigger>
+          <TabsTrigger value="rest">{t('developers.tabRest')}</TabsTrigger>
+          <TabsTrigger value="graphql">{t('developers.tabGraphql')}</TabsTrigger>
         </TabsList>
 
         {/* API Keys Tab */}

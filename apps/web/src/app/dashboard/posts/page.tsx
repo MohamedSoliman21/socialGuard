@@ -242,7 +242,7 @@ export default function PostsPage() {
                 viewMode === 'table' ? 'bg-white text-[#141413] shadow-card' : 'text-[#57554F]'
               }`}
             >
-              <List className="h-3.5 w-3.5" /> List
+              <List className="h-3.5 w-3.5" /> {t('posts.listView')}
             </button>
             <button
               type="button"
@@ -251,7 +251,7 @@ export default function PostsPage() {
                 viewMode === 'calendar' ? 'bg-white text-[#141413] shadow-card' : 'text-[#57554F]'
               }`}
             >
-              <LayoutGrid className="h-3.5 w-3.5" /> Calendar
+              <LayoutGrid className="h-3.5 w-3.5" /> {t('posts.calendarView')}
             </button>
           </div>
           {can('posts:write') && (
@@ -264,7 +264,7 @@ export default function PostsPage() {
               }}
             >
               <Plus className="h-4 w-4" />
-              Create Post
+              {t('posts.createBtn')}
             </Button>
           )}
         </div>
@@ -277,7 +277,7 @@ export default function PostsPage() {
             <Search className="h-4 w-4 text-[#716E67] absolute left-3 top-2.5" />
             <Input
               className="pl-9"
-              placeholder="Search posts by title, content, or tag..."
+              placeholder={t('posts.searchPlaceholder')}
               value={search}
               onChange={(e) => {
                 setSearch(e.target.value);
@@ -294,7 +294,7 @@ export default function PostsPage() {
             }}
             aria-label="Filter by status"
           >
-            <option value="">All Statuses</option>
+            <option value="">{t('posts.allStatuses')}</option>
             {POST_STATUSES.map((s) => (
               <option key={s} value={s}>
                 {s}
@@ -310,7 +310,7 @@ export default function PostsPage() {
             }}
             aria-label="Filter by platform"
           >
-            <option value="">All Platforms</option>
+            <option value="">{t('posts.allPlatforms')}</option>
             {SOCIAL_PLATFORMS.map((p) => (
               <option key={p} value={p}>
                 {PLATFORM_META[p]?.label ?? p}

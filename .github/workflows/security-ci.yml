@@ -97,9 +97,9 @@ jobs:
       API_URL: http://127.0.0.1:4000
       WEB_ORIGIN: http://127.0.0.1:3000
       NEXT_PUBLIC_APP_URL: http://127.0.0.1:3000
-      SESSION_SECRET: ci_e2e_session_secret_0123456789abcdef0123456789abcdef0123456789
-      ENCRYPTION_KEY: 0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef
-      OAUTH_SIGNING_SECRET: ci_e2e_oauth_secret_0123456789abcdef0123456789abcdef0123456789
+      SESSION_SECRET: ci_e2e_session_secret_0123456789abcdef0123456789abcdef0123456789 # gitleaks:allow
+      ENCRYPTION_KEY: 0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef # gitleaks:allow
+      OAUTH_SIGNING_SECRET: ci_e2e_oauth_secret_0123456789abcdef0123456789abcdef0123456789 # gitleaks:allow
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4

@@ -1,0 +1,11 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "paths": {
+      "@socialguard/shared": ["../../packages/shared/src/index.ts"],
+      "@socialguard/security": ["../../packages/security/src/index.ts"],
+      "@socialguard/db": ["../../packages/db/src/index.ts"]
+    }
+  },
+  "include": ["src/**/*.ts"]
+}

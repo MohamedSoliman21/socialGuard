@@ -1,0 +1,92 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: socialguard-postgres
+    restart: unless-stopped
+    ports:
+      - "5432:5432"
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-postgres}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-postgres}
+      POSTGRES_DB: ${POSTGRES_DB:-socialguard}
+    volumes:
+      - socialguard_pg_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-postgres} -d ${POSTGRES_DB:-socialguard}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  # Dedicated Express API service — the ONLY service holding DATABASE_URL & cryptographic secrets
+  api:
+    build:
+      context: .
+      dockerfile: Dockerfile.api
+    container_name: socialguard-api
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+    ports:
+      - "4000:4000"
+    environment:
+      NODE_ENV: production
+      API_PORT: "4000"
+      API_HOST: 0.0.0.0
+      WEB_ORIGIN: http://localhost:3000
+      NEXT_PUBLIC_APP_URL: http://localhost:3000
+      DATABASE_URL: postgresql://${POSTGRES_USER:-postgres}:${POSTGRES_PASSWORD:-postgres}@postgres:5432/${POSTGRES_DB:-socialguard}
+      SESSION_SECRET: ${SESSION_SECRET:-change_me_dev_session_secret_0123456789abcdef0123456789abcdef}
+      ENCRYPTION_KEY: ${ENCRYPTION_KEY:-0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef}
+      OAUTH_SIGNING_SECRET: ${OAUTH_SIGNING_SECRET:-change_me_dev_oauth_secret_0123456789abcdef0123456789abcdef}
+      RATE_LIMIT_ENABLED: "true"
+      GRAPHQL_INTROSPECTION: "false"
+      GRAPHQL_MAX_DEPTH: "5"
+      GRAPHQL_MAX_COMPLEXITY: "150"
+    security_opt:
+      - no-new-privileges:true
+
+  # Pure Next.js UI frontend — ZERO DATABASE_URL, ZERO DB drivers; proxies /api/* to Express
+  web:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      args:
+        API_URL: http://api:4000
+    container_name: socialguard-web
+    restart: unless-stopped
+    depends_on:
+      api:
+        condition: service_healthy
+    ports:
+      - "3000:3000"
+    environment:
+      NODE_ENV: production
+      NEXT_PUBLIC_APP_URL: http://localhost:3000
+      API_URL: http://api:4000
+    security_opt:
+      - no-new-privileges:true
+    read_only: true
+    tmpfs:
+      - /tmp
+
+  # Standalone MCP Server — ZERO DATABASE_URL; communicates strictly with Express API via scoped Bearer key
+  mcp-server:
+    image: node:22-alpine
+    container_name: socialguard-mcp
+    profiles: ["mcp"]
+    working_dir: /app
+    volumes:
+      - .:/app:ro
+    depends_on:
+      api:
+        condition: service_healthy
+    environment:
+      SOCIALGUARD_API_URL: http://api:4000
+      SOCIALGUARD_MCP_API_KEY: ${SOCIALGUARD_MCP_API_KEY:-}
+    command: ["npm", "run", "mcp:start"]
+    security_opt:
+      - no-new-privileges:true
+
+volumes:
+  socialguard_pg_data:

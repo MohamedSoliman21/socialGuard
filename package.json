@@ -1,0 +1,38 @@
+{
+  "name": "socialguard-monorepo",
+  "version": "1.0.0",
+  "private": true,
+  "description": "SocialGuard — Secure Multi-Tenant AI-Powered Social Media SaaS Monorepo (Express + PostgreSQL + Next.js + MCP)",
+  "workspaces": [
+    "packages/*",
+    "apps/*"
+  ],
+  "scripts": {
+    "dev": "concurrently -k -n api,web -c blue,magenta \"npm run dev --workspace=@socialguard/api\" \"npm run dev --workspace=@socialguard/web\"",
+    "dev:api": "npm run dev --workspace=@socialguard/api",
+    "dev:web": "npm run dev --workspace=@socialguard/web",
+    "build": "npm run build --workspace=@socialguard/api && npm run build --workspace=@socialguard/web && npm run build --workspace=@socialguard/mcp-server",
+    "start:api": "npm run start --workspace=@socialguard/api",
+    "start:web": "npm run start --workspace=@socialguard/web",
+    "mcp:start": "npm run start --workspace=@socialguard/mcp-server",
+    "seed": "tsx scripts/seed.ts",
+    "lint": "npm run lint --workspace=@socialguard/web",
+    "typecheck": "tsc --noEmit -p packages/shared/tsconfig.json && tsc --noEmit -p packages/security/tsconfig.json && tsc --noEmit -p packages/db/tsconfig.json && tsc --noEmit -p apps/api/tsconfig.json && tsc --noEmit -p apps/mcp-server/tsconfig.json && tsc --noEmit -p apps/web/tsconfig.json && tsc --noEmit -p tsconfig.json",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "test:security": "vitest run tests/security",
+    "test:e2e": "playwright test",
+    "test:all": "npm run typecheck && npm run test && npm run test:e2e"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.66.1",
+    "@types/node": "^26.6.12",
+    "@types/supertest": "^7.2.1",
+    "@vitest/coverage-v8": "^5.1.2",
+    "concurrently": "^10.1.0",
+    "supertest": "^7.3.2",
+    "tsx": "^4.23.18",
+    "typescript": "^6.0.3",
+    "vitest": "^5.1.2"
+  }
+}

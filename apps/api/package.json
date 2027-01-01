@@ -1,0 +1,33 @@
+{
+  "name": "@socialguard/api",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Standalone SocialGuard Express REST, OAuth 2.0/OIDC, GraphQL, and MCP Gateway API service",
+  "main": "./src/index.ts",
+  "types": "./src/index.ts",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "dev": "tsx watch src/server.ts",
+    "start": "tsx src/server.ts",
+    "build": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@socialguard/db": "*",
+    "@socialguard/security": "*",
+    "@socialguard/shared": "*",
+    "cookie-parser": "^1.4.7",
+    "cors": "^2.8.6",
+    "drizzle-orm": "^0.45.4",
+    "express": "^5.3.0",
+    "graphql": "^17.2.0",
+    "helmet": "^9.0.0",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@types/cookie-parser": "^1.4.10",
+    "@types/cors": "^2.8.19",
+    "@types/express": "^5.0.6"
+  }
+}

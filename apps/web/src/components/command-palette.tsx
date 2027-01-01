@@ -1,0 +1,120 @@
+'use client';
+
+import React, { useEffect, useMemo, useState } from 'react';
+import { useRouter } from 'next/navigation';
+import {
+  BarChart3,
+  Bot,
+  Code2,
+  FileText,
+  LayoutDashboard,
+  Search,
+  Settings,
+  Share2,
+  ShieldAlert,
+  Users,
+} from 'lucide-react';
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
+
+const COMMAND_ITEMS = [
+  { label: 'Workspace Overview', section: 'Navigation', href: '/dashboard', icon: LayoutDashboard, keywords: 'home kpi overview' },
+  { label: 'Social Accounts', section: 'Navigation', href: '/dashboard/accounts', icon: Share2, keywords: 'channels oauth twitter linkedin' },
+  { label: 'Posts & Schedule', section: 'Navigation', href: '/dashboard/posts', icon: FileText, keywords: 'compose calendar draft publish' },
+  { label: 'Engagement Analytics', section: 'Navigation', href: '/dashboard/analytics', icon: BarChart3, keywords: 'charts impressions csv metrics' },
+  { label: 'API & Developers', section: 'Security', href: '/dashboard/developers', icon: Code2, keywords: 'api keys graphql rest oauth' },
+  { label: 'AI Agents & MCP Security', section: 'Security', href: '/dashboard/ai-agents', icon: Bot, keywords: 'mcp prompt injection approvals' },
+  { label: 'Security Center', section: 'Security', href: '/dashboard/security', icon: ShieldAlert, keywords: 'audit chain webhooks alerts sessions' },
+  { label: 'Team & Permissions', section: 'Workspace', href: '/dashboard/team', icon: Users, keywords: 'rbac members invite roles' },
+  { label: 'Settings (BYOK & MFA)', section: 'Workspace', href: '/dashboard/settings', icon: Settings, keywords: 'byok gemini openai mfa totp password' },
+];
+
+export function CommandPalette({
+  open,
+  onOpenChange,
+}: {
+  open: boolean;
+  onOpenChange: (v: boolean) => void;
+}) {
+  const router = useRouter();
+  const [query, setQuery] = useState('');
+
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        onOpenChange(!open);
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [open, onOpenChange]);
+
+  const filtered = useMemo(() => {
+    const q = query.trim().toLowerCase();
+    if (!q) return COMMAND_ITEMS;
+    return COMMAND_ITEMS.filter(
+      (item) =>
+        item.label.toLowerCase().includes(q) ||
+        item.section.toLowerCase().includes(q) ||
+        item.keywords.includes(q)
+    );
+  }, [query]);
+
+  return (
+    <Dialog
+      open={open}
+      onOpenChange={(v) => {
+        onOpenChange(v);
+        if (!v) setQuery('');
+      }}
+    >
+      <DialogContent className="p-0 overflow-hidden max-w-lg gap-0">
+        <DialogHeader className="sr-only">
+          <DialogTitle>Command Palette</DialogTitle>
+        </DialogHeader>
+        <div className="flex items-center border-b border-[#E5E2DC] px-3.5">
+          <Search className="h-4 w-4 text-[#716E67] shrink-0" />
+          <input
+            autoFocus
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            placeholder="Jump to page, security control, BYOK, MFA..."
+            className="h-11 w-full bg-transparent px-3 text-[13px] text-[#141413] placeholder:text-[#9A968D] focus:outline-none"
+          />
+          <kbd className="rounded border border-[#DCD8CF] bg-[#F5F4F0] px-1.5 py-0.5 font-mono text-[10px] text-[#66635C]">
+            ESC
+          </kbd>
+        </div>
+        <div className="max-h-72 overflow-y-auto p-1.5">
+          {filtered.length === 0 ? (
+            <p className="py-8 text-center text-xs text-[#716E67]">No matching commands.</p>
+          ) : (
+            filtered.map((item) => {
+              const Icon = item.icon;
+              return (
+                <button
+                  key={item.href}
+                  type="button"
+                  onClick={() => {
+                    onOpenChange(false);
+                    setQuery('');
+                    router.push(item.href);
+                  }}
+                  className="flex w-full items-center justify-between rounded-md px-3 py-2 text-left text-[13px] text-[#141413] hover:bg-[#EAF3F0] hover:text-[#0B463B] transition-colors"
+                >
+                  <span className="flex items-center gap-2.5">
+                    <Icon className="h-4 w-4 text-[#66635C]" />
+                    <span className="font-medium">{item.label}</span>
+                  </span>
+                  <span className="font-mono text-[10px] uppercase tracking-[0.06em] text-[#716E67]">
+                    {item.section}
+                  </span>
+                </button>
+              );
+            })
+          )}
+        </div>
+      </DialogContent>
+    </Dialog>
+  );
+}

@@ -1,0 +1,20 @@
+title = "SocialGuard Gitleaks Configuration"
+
+[extend]
+useDefault = true
+
+[[rules]]
+id = "socialguard-api-key"
+description = "SocialGuard Live or MCP Agent API Key"
+regex = '''\bsg_(?:live|agent|test)_[A-Za-z0-9_-]{18,}\b'''
+keywords = ["sg_live_", "sg_agent_", "sg_test_"]
+
+[allowlist]
+description = "Allow documented placeholders and test fixtures"
+paths = [
+  '''^\.env\.example$''',
+  '''^tests/''',
+  '''^security/''',
+  '''^apps/web/src/app/dashboard/ai-agents/page\.tsx$''',
+  '''^README\.md$'''
+]

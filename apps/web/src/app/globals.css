@@ -1,0 +1,57 @@
+@import "tailwindcss";
+@config "../../tailwind.config.ts";
+
+@layer base {
+  :root {
+    --background: 45 18% 96%;
+    --foreground: 40 6% 8%;
+    --card: 0 0% 100%;
+    --card-foreground: 40 6% 8%;
+    --popover: 0 0% 100%;
+    --popover-foreground: 40 6% 8%;
+    --primary: 168 72% 21%;
+    --primary-foreground: 45 20% 98%;
+    --secondary: 40 16% 93%;
+    --secondary-foreground: 40 6% 12%;
+    --muted: 40 16% 93%;
+    --muted-foreground: 40 5% 42%;
+    --accent: 160 36% 94%;
+    --accent-foreground: 168 73% 16%;
+    --destructive: 0 72% 42%;
+    --destructive-foreground: 0 0% 99%;
+    --border: 38 14% 88%;
+    --input: 38 14% 84%;
+    --ring: 168 72% 21%;
+    --radius: 0.5rem;
+  }
+
+  * {
+    @apply border-border;
+  }
+
+  html {
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+  }
+
+  body {
+    @apply bg-[#F7F6F3] text-[#141413] antialiased selection:bg-[#D1E7DF] selection:text-[#072A24];
+  }
+}
+
+@layer utilities {
+  .architectural-grid-dark {
+    background-image:
+      linear-gradient(to right, rgba(255, 255, 255, 0.045) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(255, 255, 255, 0.045) 1px, transparent 1px);
+    background-size: 32px 32px;
+  }
+
+  .architectural-grid-light {
+    background-image:
+      linear-gradient(to right, rgba(20, 20, 19, 0.04) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(20, 20, 19, 0.04) 1px, transparent 1px);
+    background-size: 32px 32px;
+  }
+}

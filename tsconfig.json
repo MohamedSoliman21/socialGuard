@@ -1,0 +1,26 @@
+{
+  "extends": "./tsconfig.base.json",
+  "compilerOptions": {
+    "lib": ["dom", "dom.iterable", "esnext"],
+    "jsx": "preserve",
+    "paths": {
+      "@socialguard/shared": ["./packages/shared/src/index.ts"],
+      "@socialguard/shared/*": ["./packages/shared/src/*"],
+      "@socialguard/security": ["./packages/security/src/index.ts"],
+      "@socialguard/security/*": ["./packages/security/src/*"],
+      "@socialguard/db": ["./packages/db/src/index.ts"],
+      "@socialguard/db/*": ["./packages/db/src/*"],
+      "@socialguard/api": ["./apps/api/src/index.ts"],
+      "@socialguard/mcp-server": ["./apps/mcp-server/src/index.ts"],
+      "@/*": ["./apps/web/src/*"]
+    }
+  },
+  "include": [
+    "scripts/**/*.ts",
+    "tests/**/*.ts",
+    "e2e/**/*.ts",
+    "vitest.config.ts",
+    "playwright.config.ts"
+  ],
+  "exclude": ["node_modules", "apps/web/.next"]
+}

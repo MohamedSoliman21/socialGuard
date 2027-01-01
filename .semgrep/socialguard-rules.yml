@@ -1,0 +1,42 @@
+rules:
+  - id: socialguard-no-raw-sql-interpolation
+    message: >-
+      Avoid sql.raw() with dynamic template interpolation to prevent SQL injection.
+      Use Drizzle parameterized query builders or sql`` tagged templates.
+    severity: ERROR
+    languages: [typescript]
+    paths:
+      include:
+        - apps/api/
+    pattern: sql.raw(...)
+
+  - id: socialguard-mcp-and-web-no-db-access
+    message: >-
+      Neither apps/mcp-server nor apps/web may import @socialguard/db, drizzle-orm, or pg.
+      Only apps/api is permitted to access PostgreSQL.
+    severity: ERROR
+    languages: [typescript]
+    paths:
+      include:
+        - apps/mcp-server/
+        - apps/web/
+    pattern-either:
+      - pattern: import ... from '@socialguard/db'
+      - pattern: import ... from 'pg'
+      - pattern: import ... from 'drizzle-orm'
+
+  - id: socialguard-no-dangerously-set-inner-html
+    message: Avoid dangerouslySetInnerHTML to prevent DOM-based XSS vulnerabilities.
+    severity: ERROR
+    languages: [typescript]
+    pattern: dangerouslySetInnerHTML
+
+  - id: socialguard-no-hardcoded-api-keys
+    message: Possible hardcoded SocialGuard live or agent API key detected in source code.
+    severity: ERROR
+    languages: [typescript]
+    paths:
+      exclude:
+        - tests/
+        - apps/web/src/app/dashboard/ai-agents/
+    pattern-regex: '\bsg_(?:live|agent)_[A-Za-z0-9_-]{20,}\b'

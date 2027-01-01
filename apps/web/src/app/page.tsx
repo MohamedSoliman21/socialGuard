@@ -10,6 +10,7 @@ import {
   Users,
 } from 'lucide-react';
 import { SocialGuardLogo } from '@/components/brand-logo';
+import { PreferencesControls } from '@/components/preferences-controls';
 import { Button } from '@/components/ui/button';
 
 const CAPABILITIES = [
@@ -113,6 +114,7 @@ export default function LandingPage() {
           </nav>
 
           <div className="flex items-center gap-2.5">
+            <PreferencesControls />
             <Button variant="ghost" size="sm" asChild>
               <Link href="/login">Sign In</Link>
             </Button>

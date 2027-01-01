@@ -25,9 +25,10 @@ import {
 import { apiFetch } from '@/lib/api-client';
 import { useSession } from '@/lib/use-session';
 import { cn, getInitials, ROLE_META } from '@/lib/utils';
-import { useToast } from '@/components/providers';
+import { usePreferences, useToast } from '@/components/providers';
 import { SocialGuardLogo, SocialGuardMark } from '@/components/brand-logo';
 import { CommandPalette } from '@/components/command-palette';
+import { PreferencesControls } from '@/components/preferences-controls';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Input, Label } from '@/components/ui/input';
@@ -40,11 +41,13 @@ import {
   DialogTitle,
 } from '@/components/ui/dialog';
 
+import type { TranslationKey } from '@/lib/i18n';
+
 interface NavGroup {
-  label: string;
+  labelKey: TranslationKey;
   items: Array<{
     href: string;
-    label: string;
+    labelKey: TranslationKey;
     icon: React.ComponentType<{ className?: string }>;
     exact?: boolean;
   }>;
@@ -52,27 +55,27 @@ interface NavGroup {
 
 const NAV_GROUPS: NavGroup[] = [
   {
-    label: 'Operations',
+    labelKey: 'shell.group.operations',
     items: [
-      { href: '/dashboard', label: 'Overview', icon: LayoutDashboard, exact: true },
-      { href: '/dashboard/accounts', label: 'Social Accounts', icon: Share2 },
-      { href: '/dashboard/posts', label: 'Posts', icon: FileText },
-      { href: '/dashboard/analytics', label: 'Analytics', icon: BarChart3 },
+      { href: '/dashboard', labelKey: 'shell.nav.overview', icon: LayoutDashboard, exact: true },
+      { href: '/dashboard/accounts', labelKey: 'shell.nav.accounts', icon: Share2 },
+      { href: '/dashboard/posts', labelKey: 'shell.nav.posts', icon: FileText },
+      { href: '/dashboard/analytics', labelKey: 'shell.nav.analytics', icon: BarChart3 },
     ],
   },
   {
-    label: 'Security & Platform',
+    labelKey: 'shell.group.security',
     items: [
-      { href: '/dashboard/developers', label: 'API & Developers', icon: Code2 },
-      { href: '/dashboard/ai-agents', label: 'AI Agents', icon: Bot },
-      { href: '/dashboard/security', label: 'Security Center', icon: ShieldAlert },
+      { href: '/dashboard/developers', labelKey: 'shell.nav.developers', icon: Code2 },
+      { href: '/dashboard/ai-agents', labelKey: 'shell.nav.aiAgents', icon: Bot },
+      { href: '/dashboard/security', labelKey: 'shell.nav.security', icon: ShieldAlert },
     ],
   },
   {
-    label: 'Workspace',
+    labelKey: 'shell.group.workspace',
     items: [
-      { href: '/dashboard/team', label: 'Team & Permissions', icon: Users },
-      { href: '/dashboard/settings', label: 'Settings', icon: Settings },
+      { href: '/dashboard/team', labelKey: 'shell.nav.team', icon: Users },
+      { href: '/dashboard/settings', labelKey: 'shell.nav.settings', icon: Settings },
     ],
   },
 ];
@@ -82,6 +85,7 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
   const router = useRouter();
   const queryClient = useQueryClient();
   const { toast } = useToast();
+  const { t } = usePreferences();
   const { session, isLoading, isError } = useSession();
 
   const [mobileOpen, setMobileOpen] = useState(false);
@@ -253,9 +257,9 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
       {/* Grouped Navigation */}
       <nav className="flex-1 overflow-y-auto px-3 py-4 space-y-5" aria-label="Main navigation">
         {NAV_GROUPS.map((group) => (
-          <div key={group.label}>
+          <div key={group.labelKey}>
             <p className="px-2.5 mb-1.5 font-mono text-[10px] font-medium uppercase tracking-[0.09em] text-[#7D7B74]">
-              {group.label}
+              {t(group.labelKey)}
             </p>
             <div className="space-y-0.5">
               {group.items.map((item) => {
@@ -275,7 +279,7 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
                   >
                     {active && (
                       <span
-                        className="absolute left-0 top-1.5 bottom-1.5 w-[2px] rounded-r bg-[#2DD4A8]"
+                        className="absolute start-0 top-1.5 bottom-1.5 w-[2px] rounded-e bg-[#2DD4A8]"
                         aria-hidden="true"
                       />
                     )}
@@ -285,7 +289,7 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
                         active ? 'text-[#34D399]' : 'text-[#7D7B74]'
                       )}
                     />
-                    <span>{item.label}</span>
+                    <span>{t(item.labelKey)}</span>
                   </Link>
                 );
               })}
@@ -327,7 +331,7 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
   return (
     <div className="min-h-screen flex bg-[#F7F6F3]">
       {/* Desktop Sidebar */}
-      <aside className="hidden lg:fixed lg:inset-y-0 lg:flex lg:w-64 lg:flex-col z-20">
+      <aside className="hidden lg:fixed lg:inset-y-0 lg:start-0 lg:flex lg:w-64 lg:flex-col z-20">
         {sidebarContent}
       </aside>
 
@@ -338,12 +342,12 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
             className="fixed inset-0 bg-[#111211]/60 backdrop-blur-[1px]"
             onClick={() => setMobileOpen(false)}
           />
-          <div className="fixed inset-y-0 left-0 w-64 z-50">{sidebarContent}</div>
+          <div className="fixed inset-y-0 start-0 w-64 z-50">{sidebarContent}</div>
         </div>
       )}
 
       {/* Main Content Area */}
-      <div className="flex-1 flex flex-col lg:pl-64 min-w-0">
+      <div className="flex-1 flex flex-col lg:ps-64 min-w-0">
         <header className="sticky top-0 z-10 flex h-14 items-center justify-between border-b border-[#E5E2DC] bg-white/95 backdrop-blur px-4 lg:px-8">
           <div className="flex items-center gap-3">
             <button
@@ -356,7 +360,7 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
             </button>
             <div className="hidden sm:flex items-center gap-2 text-xs text-[#57554F]">
               <span className="inline-flex h-2 w-2 rounded-full bg-[#157F56]" />
-              <span className="font-medium text-[#3B3A36]">Tenant Isolation Active</span>
+              <span className="font-medium text-[#3B3A36]">{t('shell.tenantActive')}</span>
               <span className="text-[#CFCBC2]">/</span>
               <span className="rounded border border-[#E5E2DC] bg-[#F7F6F3] px-1.5 py-0.5 font-mono text-[11px] text-[#3B3A36]">
                 {activeOrg?.slug ?? '...'}
@@ -372,11 +376,12 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
               aria-label="Open command palette"
             >
               <Search className="h-3.5 w-3.5" />
-              <span>Quick jump...</span>
+              <span>{t('shell.quickJump')}</span>
               <kbd className="rounded border border-[#DCD8CF] bg-white px-1 py-0.5 font-mono text-[10px] text-[#716E67]">
                 Ctrl K
               </kbd>
             </button>
+            <PreferencesControls />
             {activeOrg && (
               <Badge className={cn('border font-medium', roleInfo.badgeClass)}>
                 Role: {roleInfo.label}

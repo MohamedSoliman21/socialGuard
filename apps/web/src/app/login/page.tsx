@@ -9,8 +9,9 @@ import { loginSchema } from '@socialguard/shared';
 import type { z } from 'zod';
 import { Check, KeyRound, Lock, ShieldCheck, Users } from 'lucide-react';
 import { apiFetch } from '@/lib/api-client';
-import { useToast } from '@/components/providers';
+import { usePreferences, useToast } from '@/components/providers';
 import { SocialGuardLogo } from '@/components/brand-logo';
+import { PreferencesControls } from '@/components/preferences-controls';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input, Label } from '@/components/ui/input';
@@ -53,6 +54,7 @@ async function generatePkcePair(): Promise<{ verifier: string; challenge: string
 export default function LoginPage() {
   const router = useRouter();
   const { toast } = useToast();
+  const { t } = usePreferences();
   const [serverError, setServerError] = useState<string | null>(null);
   const [oidcLoading, setOidcLoading] = useState(false);
 
@@ -159,7 +161,10 @@ export default function LoginPage() {
       </aside>
 
       {/* Right Authentication Form Panel */}
-      <main className="lg:col-span-7 flex flex-col justify-center px-4 sm:px-8 py-10">
+      <main className="lg:col-span-7 flex flex-col justify-center px-4 sm:px-8 py-10 relative">
+        <div className="absolute right-4 top-4 sm:right-6 sm:top-6">
+          <PreferencesControls />
+        </div>
         <div className="mx-auto w-full max-w-[440px] space-y-5">
           <div className="lg:hidden flex justify-center pb-1">
             <Link href="/">
@@ -169,10 +174,8 @@ export default function LoginPage() {
 
           <Card>
             <CardHeader className="pb-4">
-              <CardTitle className="text-lg">Sign in to your workspace</CardTitle>
-              <CardDescription>
-                Protected with scrypt hashing, account lockout, HttpOnly sessions, and CSRF guards.
-              </CardDescription>
+              <CardTitle className="text-lg">{t('auth.signInTitle')}</CardTitle>
+              <CardDescription>{t('auth.signInDesc')}</CardDescription>
             </CardHeader>
             <CardContent className="space-y-4">
               {serverError && (

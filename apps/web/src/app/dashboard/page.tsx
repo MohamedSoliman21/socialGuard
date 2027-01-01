@@ -23,6 +23,7 @@ import {
 } from 'lucide-react';
 import { apiFetch } from '@/lib/api-client';
 import { useSession } from '@/lib/use-session';
+import { usePreferences } from '@/components/providers';
 import { CHART_COLORS, formatDateTime, formatNumber, PLATFORM_META } from '@/lib/utils';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
@@ -73,6 +74,7 @@ const TOOLTIP_STYLE = {
 
 export default function OverviewPage() {
   const { session, can } = useSession();
+  const { t } = usePreferences();
   const { data, isLoading, isError, error, refetch } = useQuery<OverviewResponse>({
     queryKey: ['overview', session?.activeOrganization.id],
     queryFn: () => apiFetch<OverviewResponse>('/api/v1/overview'),
@@ -88,11 +90,9 @@ export default function OverviewPage() {
             {session?.activeOrganization.name ?? 'Workspace'}
           </p>
           <h1 className="text-[24px] sm:text-[26px] font-semibold tracking-[-0.025em] text-[#141413] mt-0.5">
-            Workspace Overview
+            {t('overview.title')}
           </h1>
-          <p className="text-[13px] text-[#66635C] mt-0.5">
-            Multi-tenant social publishing telemetry and real-time security posture
-          </p>
+          <p className="text-[13px] text-[#66635C] mt-0.5">{t('overview.subtitle')}</p>
         </div>
         <div className="flex flex-wrap items-center gap-2 pb-3">
           {can('accounts:write') && (

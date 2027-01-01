@@ -1,3 +1,5 @@
+'use client';
+
 import Link from 'next/link';
 import {
   ArrowRight,
@@ -11,6 +13,7 @@ import {
 } from 'lucide-react';
 import { SocialGuardLogo } from '@/components/brand-logo';
 import { PreferencesControls } from '@/components/preferences-controls';
+import { usePreferences } from '@/components/providers';
 import { Button } from '@/components/ui/button';
 
 const CAPABILITIES = [
@@ -92,6 +95,8 @@ const ARCHITECTURE_LAYERS = [
 ];
 
 export default function LandingPage() {
+  const { t } = usePreferences();
+
   return (
     <div className="min-h-screen bg-[#F7F6F3] text-[#141413]">
       {/* Architectural Top Navigation */}
@@ -103,24 +108,24 @@ export default function LandingPage() {
 
           <nav className="hidden md:flex items-center gap-7 text-[13px] font-medium text-[#57554F]">
             <a href="#architecture" className="hover:text-[#141413] transition-colors">
-              Trust Boundaries
+              {t('nav.trustBoundaries')}
             </a>
             <a href="#controls" className="hover:text-[#141413] transition-colors">
-              Security Controls
+              {t('nav.securityControls')}
             </a>
             <a href="#tenants" className="hover:text-[#141413] transition-colors">
-              Demo Tenants
+              {t('nav.demoTenants')}
             </a>
           </nav>
 
           <div className="flex items-center gap-2.5">
             <PreferencesControls />
             <Button variant="ghost" size="sm" asChild>
-              <Link href="/login">Sign In</Link>
+              <Link href="/login">{t('nav.signIn')}</Link>
             </Button>
             <Button variant="ink" size="sm" asChild>
               <Link href="/register">
-                Create Workspace
+                {t('nav.createWorkspace')}
                 <ArrowRight className="h-3.5 w-3.5" />
               </Link>
             </Button>
@@ -137,29 +142,26 @@ export default function LandingPage() {
               <div className="lg:col-span-6 space-y-6">
                 <div className="inline-flex items-center gap-2 font-mono text-[11px] font-medium uppercase tracking-[0.08em] text-[#0F5C4D]">
                   <span className="h-1.5 w-1.5 rounded-full bg-[#0F5C4D]" />
-                  Multi-Tenant Social Ops · Zero-Trust Architecture
+                  {t('hero.eyebrow')}
                 </div>
 
                 <h1 className="text-[36px] sm:text-[46px] font-semibold tracking-[-0.03em] leading-[1.08] text-[#141413]">
-                  Social media operations behind verifiable trust boundaries.
+                  {t('hero.title')}
                 </h1>
 
                 <p className="text-[15px] sm:text-base leading-[1.65] text-[#57554F] max-w-xl">
-                  SocialGuard pairs multi-tenant publishing workflows with production application
-                  security: isolated PostgreSQL tenant scopes, server-enforced RBAC, OAuth 2.0 with
-                  PKCE, hardened GraphQL, tamper-evident audit chains, and human-gated MCP AI
-                  agents.
+                  {t('hero.subtitle')}
                 </p>
 
                 <div className="flex flex-wrap items-center gap-3 pt-1">
                   <Button size="lg" asChild>
                     <Link href="/login">
-                      Open Security Dashboard
+                      {t('hero.ctaPrimary')}
                       <ArrowRight className="h-4 w-4" />
                     </Link>
                   </Button>
                   <Button size="lg" variant="outline" asChild>
-                    <Link href="/register">Create Organization</Link>
+                    <Link href="/register">{t('hero.ctaSecondary')}</Link>
                   </Button>
                 </div>
 
@@ -270,15 +272,14 @@ export default function LandingPage() {
           <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-10">
             <div className="max-w-2xl">
               <p className="font-mono text-[11px] font-medium uppercase tracking-[0.08em] text-[#0F5C4D]">
-                Defense-in-Depth Architecture
+                {t('hero.controlsEyebrow')}
               </p>
               <h2 className="mt-2 text-2xl sm:text-[30px] font-semibold tracking-[-0.025em] text-[#141413]">
-                Six enforceable control planes across the full stack.
+                {t('hero.controlsTitle')}
               </h2>
             </div>
             <p className="text-xs text-[#66635C] max-w-sm leading-relaxed">
-              Verified continuously by Semgrep SAST rules, adversarial Vitest + Supertest IDOR
-              suites, and end-to-end Playwright workflows.
+              {t('hero.controlsSubtitle')}
             </p>
           </div>
 
@@ -315,14 +316,13 @@ export default function LandingPage() {
             <div className="grid gap-8 lg:grid-cols-12 items-center">
               <div className="lg:col-span-5 space-y-2.5">
                 <p className="font-mono text-[11px] font-medium uppercase tracking-[0.08em] text-[#0F5C4D]">
-                  Ready for Security Review
+                  {t('hero.tenantsEyebrow')}
                 </p>
                 <h2 className="text-xl sm:text-2xl font-semibold tracking-[-0.02em] text-[#141413]">
-                  Inspect two isolated tenants live.
+                  {t('hero.tenantsTitle')}
                 </h2>
                 <p className="text-[13px] leading-relaxed text-[#57554F]">
-                  Switch between Owner, Admin, Editor, and Viewer roles inside Acme Cloud Corp or
-                  sign in as Helios Fintech to verify strict cross-tenant isolation and RBAC gates.
+                  {t('hero.tenantsSubtitle')}
                 </p>
               </div>
 
@@ -363,7 +363,7 @@ export default function LandingPage() {
                   </span>
                   <Button asChild size="sm">
                     <Link href="/login">
-                      Launch Demo Console
+                      {t('hero.launchDemo')}
                       <ArrowRight className="h-3.5 w-3.5" />
                     </Link>
                   </Button>

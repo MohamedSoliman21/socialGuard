@@ -15,17 +15,25 @@ import {
   Users,
 } from 'lucide-react';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
+import { usePreferences } from '@/components/providers';
+import type { TranslationKey } from '@/lib/i18n';
 
-const COMMAND_ITEMS = [
-  { label: 'Workspace Overview', section: 'Navigation', href: '/dashboard', icon: LayoutDashboard, keywords: 'home kpi overview' },
-  { label: 'Social Accounts', section: 'Navigation', href: '/dashboard/accounts', icon: Share2, keywords: 'channels oauth twitter linkedin' },
-  { label: 'Posts & Schedule', section: 'Navigation', href: '/dashboard/posts', icon: FileText, keywords: 'compose calendar draft publish' },
-  { label: 'Engagement Analytics', section: 'Navigation', href: '/dashboard/analytics', icon: BarChart3, keywords: 'charts impressions csv metrics' },
-  { label: 'API & Developers', section: 'Security', href: '/dashboard/developers', icon: Code2, keywords: 'api keys graphql rest oauth' },
-  { label: 'AI Agents & MCP Security', section: 'Security', href: '/dashboard/ai-agents', icon: Bot, keywords: 'mcp prompt injection approvals' },
-  { label: 'Security Center', section: 'Security', href: '/dashboard/security', icon: ShieldAlert, keywords: 'audit chain webhooks alerts sessions' },
-  { label: 'Team & Permissions', section: 'Workspace', href: '/dashboard/team', icon: Users, keywords: 'rbac members invite roles' },
-  { label: 'Settings (BYOK & MFA)', section: 'Workspace', href: '/dashboard/settings', icon: Settings, keywords: 'byok gemini openai mfa totp password' },
+const COMMAND_ITEMS: Array<{
+  labelKey: TranslationKey;
+  sectionKey: TranslationKey;
+  href: string;
+  icon: React.ComponentType<{ className?: string }>;
+  keywords: string;
+}> = [
+  { labelKey: 'overview.title', sectionKey: 'shell.group.operations', href: '/dashboard', icon: LayoutDashboard, keywords: 'home kpi overview' },
+  { labelKey: 'accounts.title', sectionKey: 'shell.group.operations', href: '/dashboard/accounts', icon: Share2, keywords: 'channels oauth twitter linkedin' },
+  { labelKey: 'posts.title', sectionKey: 'shell.group.operations', href: '/dashboard/posts', icon: FileText, keywords: 'compose calendar draft publish' },
+  { labelKey: 'analytics.title', sectionKey: 'shell.group.operations', href: '/dashboard/analytics', icon: BarChart3, keywords: 'charts impressions csv metrics' },
+  { labelKey: 'developers.title', sectionKey: 'shell.group.security', href: '/dashboard/developers', icon: Code2, keywords: 'api keys graphql rest oauth' },
+  { labelKey: 'aiAgents.title', sectionKey: 'shell.group.security', href: '/dashboard/ai-agents', icon: Bot, keywords: 'mcp prompt injection approvals' },
+  { labelKey: 'security.title', sectionKey: 'shell.group.security', href: '/dashboard/security', icon: ShieldAlert, keywords: 'audit chain webhooks alerts sessions' },
+  { labelKey: 'team.title', sectionKey: 'shell.group.workspace', href: '/dashboard/team', icon: Users, keywords: 'rbac members invite roles' },
+  { labelKey: 'settings.title', sectionKey: 'shell.group.workspace', href: '/dashboard/settings', icon: Settings, keywords: 'byok gemini openai mfa totp password' },
 ];
 
 export function CommandPalette({
@@ -36,6 +44,7 @@ export function CommandPalette({
   onOpenChange: (v: boolean) => void;
 }) {
   const router = useRouter();
+  const { t } = usePreferences();
   const [query, setQuery] = useState('');
 
   useEffect(() => {
@@ -54,11 +63,11 @@ export function CommandPalette({
     if (!q) return COMMAND_ITEMS;
     return COMMAND_ITEMS.filter(
       (item) =>
-        item.label.toLowerCase().includes(q) ||
-        item.section.toLowerCase().includes(q) ||
+        t(item.labelKey).toLowerCase().includes(q) ||
+        t(item.sectionKey).toLowerCase().includes(q) ||
         item.keywords.includes(q)
     );
-  }, [query]);
+  }, [query, t]);
 
   return (
     <Dialog
@@ -78,7 +87,7 @@ export function CommandPalette({
             autoFocus
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="Jump to page, security control, BYOK, MFA..."
+            placeholder={t('shell.commandPlaceholder')}
             className="h-11 w-full bg-transparent px-3 text-[13px] text-[#141413] placeholder:text-[#9A968D] focus:outline-none"
           />
           <kbd className="rounded border border-[#DCD8CF] bg-[#F5F4F0] px-1.5 py-0.5 font-mono text-[10px] text-[#66635C]">
@@ -104,10 +113,10 @@ export function CommandPalette({
                 >
                   <span className="flex items-center gap-2.5">
                     <Icon className="h-4 w-4 text-[#66635C]" />
-                    <span className="font-medium">{item.label}</span>
+                    <span className="font-medium">{t(item.labelKey)}</span>
                   </span>
                   <span className="font-mono text-[10px] uppercase tracking-[0.06em] text-[#716E67]">
-                    {item.section}
+                    {t(item.sectionKey)}
                   </span>
                 </button>
               );

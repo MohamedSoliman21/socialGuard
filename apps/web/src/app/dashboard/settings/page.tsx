@@ -8,7 +8,7 @@ import { DEFAULT_LLM_MODELS, type LlmProvider } from '@socialguard/shared';
 import { apiFetch } from '@/lib/api-client';
 import { useSession } from '@/lib/use-session';
 import { formatDateTime } from '@/lib/utils';
-import { useToast } from '@/components/providers';
+import { usePreferences, useToast } from '@/components/providers';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
@@ -55,6 +55,7 @@ export default function SettingsPage() {
   const router = useRouter();
   const queryClient = useQueryClient();
   const { toast } = useToast();
+  const { t } = usePreferences();
   const { session, can } = useSession();
 
   const [orgNameDraft, setOrgNameDraft] = useState<string | null>(null);
@@ -268,14 +269,12 @@ export default function SettingsPage() {
     <div className="space-y-6 max-w-4xl">
       <div className="pb-3 border-b border-[#E5E2DC]">
         <p className="font-mono text-[10.5px] uppercase tracking-[0.08em] text-[#716E67]">
-          Workspace Governance
+          {t('settings.eyebrow')}
         </p>
         <h1 className="text-[24px] sm:text-[26px] font-semibold tracking-[-0.025em] text-[#141413] mt-0.5">
-          Settings
+          {t('settings.title')}
         </h1>
-        <p className="text-[13px] text-[#66635C] mt-0.5">
-          Manage organization security policies, personal credentials, and active browser sessions.
-        </p>
+        <p className="text-[13px] text-[#66635C] mt-0.5">{t('settings.subtitle')}</p>
       </div>
 
       {/* Organization Security Policies */}

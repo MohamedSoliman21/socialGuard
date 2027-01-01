@@ -23,7 +23,7 @@ import {
 import { apiFetch } from '@/lib/api-client';
 import { useSession } from '@/lib/use-session';
 import { formatDate, formatNumber, PLATFORM_META } from '@/lib/utils';
-import { useToast } from '@/components/providers';
+import { usePreferences, useToast } from '@/components/providers';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
@@ -46,6 +46,7 @@ export default function SocialAccountsPage() {
   const { session, can } = useSession();
   const queryClient = useQueryClient();
   const { toast } = useToast();
+  const { t } = usePreferences();
   const [connectOpen, setConnectOpen] = useState(false);
 
   const { data, isLoading, isError, error, refetch } = useQuery<{ accounts: SocialAccountDTO[] }>({
@@ -115,20 +116,17 @@ export default function SocialAccountsPage() {
       <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-3 pb-3 border-b border-[#E5E2DC]">
         <div>
           <p className="font-mono text-[10.5px] uppercase tracking-[0.08em] text-[#716E67]">
-            Channel Vault · AES-256-GCM
+            {t('accounts.eyebrow')}
           </p>
           <h1 className="text-[24px] sm:text-[26px] font-semibold tracking-[-0.025em] text-[#141413] mt-0.5">
-            Social Accounts
+            {t('accounts.title')}
           </h1>
-          <p className="text-[13px] text-[#66635C] mt-0.5">
-            Manage OAuth-connected channels. Provider tokens remain encrypted server-side and are
-            never exposed to browsers or MCP agents.
-          </p>
+          <p className="text-[13px] text-[#66635C] mt-0.5">{t('accounts.subtitle')}</p>
         </div>
         {can('accounts:write') && (
           <Button onClick={() => setConnectOpen(true)}>
             <Plus className="h-4 w-4" />
-            Connect Social Account
+            {t('accounts.connectBtn')}
           </Button>
         )}
       </div>

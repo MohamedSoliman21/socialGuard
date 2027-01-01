@@ -28,7 +28,7 @@ import {
 import { apiFetch } from '@/lib/api-client';
 import { useSession } from '@/lib/use-session';
 import { CHART_COLORS, formatDate, formatDateTime } from '@/lib/utils';
-import { useToast } from '@/components/providers';
+import { usePreferences, useToast } from '@/components/providers';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
@@ -165,6 +165,7 @@ export default function SecurityCenterPage() {
   const { session, can } = useSession();
   const queryClient = useQueryClient();
   const { toast } = useToast();
+  const { t } = usePreferences();
   const [auditSearch, setAuditSearch] = useState('');
   const [whName, setWhName] = useState('');
   const [whUrl, setWhUrl] = useState('');
@@ -312,15 +313,12 @@ export default function SecurityCenterPage() {
       <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-3 pb-3 border-b border-[#E5E2DC]">
         <div>
           <p className="font-mono text-[10.5px] uppercase tracking-[0.08em] text-[#716E67]">
-            SOC Telemetry · Tamper-Evident Audit Ledger
+            {t('security.eyebrow')}
           </p>
           <h1 className="text-[24px] sm:text-[26px] font-semibold tracking-[-0.025em] text-[#141413] mt-0.5">
-            Security Center
+            {t('security.title')}
           </h1>
-          <p className="text-[13px] text-[#66635C] mt-0.5">
-            Tenant-scoped threat telemetry, authentication posture, active sessions, API inventory,
-            and SHA-256 hash-chained audit logs.
-          </p>
+          <p className="text-[13px] text-[#66635C] mt-0.5">{t('security.subtitle')}</p>
         </div>
         <Button
           variant="outline"

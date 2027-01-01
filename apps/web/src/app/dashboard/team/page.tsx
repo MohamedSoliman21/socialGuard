@@ -7,7 +7,7 @@ import { Check, Copy, Mail, ShieldCheck, Trash2, UserPlus } from 'lucide-react';
 import { apiFetch } from '@/lib/api-client';
 import { useSession } from '@/lib/use-session';
 import { formatDate, formatDateTime, getInitials, ROLE_META } from '@/lib/utils';
-import { useToast } from '@/components/providers';
+import { usePreferences, useToast } from '@/components/providers';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
@@ -69,6 +69,7 @@ export default function TeamPage() {
   const { session, can } = useSession();
   const queryClient = useQueryClient();
   const { toast } = useToast();
+  const { t } = usePreferences();
 
   const [inviteOpen, setInviteOpen] = useState(false);
   const [inviteEmail, setInviteEmail] = useState('');
@@ -141,15 +142,12 @@ export default function TeamPage() {
       <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-3 pb-3 border-b border-[#E5E2DC]">
         <div>
           <p className="font-mono text-[10.5px] uppercase tracking-[0.08em] text-[#716E67]">
-            Identity & Access Control
+            {t('team.eyebrow')}
           </p>
           <h1 className="text-[24px] sm:text-[26px] font-semibold tracking-[-0.025em] text-[#141413] mt-0.5">
-            Team & Permissions
+            {t('team.title')}
           </h1>
-          <p className="text-[13px] text-[#66635C] mt-0.5">
-            Organization-scoped RBAC with server-side privilege escalation prevention and
-            cryptographic invitation links.
-          </p>
+          <p className="text-[13px] text-[#66635C] mt-0.5">{t('team.subtitle')}</p>
         </div>
         {can('members:invite') && (
           <Button

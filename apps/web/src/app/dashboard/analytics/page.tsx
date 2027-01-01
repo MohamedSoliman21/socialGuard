@@ -18,6 +18,7 @@ import { Download, Eye, Heart, MousePointerClick, TrendingUp } from 'lucide-reac
 import { SOCIAL_PLATFORMS } from '@socialguard/shared';
 import { apiFetch } from '@/lib/api-client';
 import { useSession } from '@/lib/use-session';
+import { usePreferences } from '@/components/providers';
 import { CHART_COLORS, formatDate, formatNumber, PLATFORM_META } from '@/lib/utils';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
@@ -82,6 +83,7 @@ const TOOLTIP_STYLE = {
 
 export default function AnalyticsPage() {
   const { session } = useSession();
+  const { t } = usePreferences();
   const [days, setDays] = useState('30');
   const [platform, setPlatform] = useState('');
 
@@ -102,14 +104,12 @@ export default function AnalyticsPage() {
       <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-3 pb-3 border-b border-[#E5E2DC]">
         <div>
           <p className="font-mono text-[10.5px] uppercase tracking-[0.08em] text-[#716E67]">
-            Audience Telemetry
+            {t('analytics.eyebrow')}
           </p>
           <h1 className="text-[24px] sm:text-[26px] font-semibold tracking-[-0.025em] text-[#141413] mt-0.5">
-            Engagement Analytics
+            {t('analytics.title')}
           </h1>
-          <p className="text-[13px] text-[#66635C] mt-0.5">
-            Tenant-scoped performance metrics across connected channels with formula-safe CSV export.
-          </p>
+          <p className="text-[13px] text-[#66635C] mt-0.5">{t('analytics.subtitle')}</p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
           <SelectNative

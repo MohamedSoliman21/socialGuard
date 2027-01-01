@@ -20,10 +20,7 @@ rules:
       include:
         - apps/mcp-server/
         - apps/web/
-    pattern-either:
-      - pattern: import ... from '@socialguard/db'
-      - pattern: import ... from 'pg'
-      - pattern: import ... from 'drizzle-orm'
+    pattern-regex: "from\\s+['\"](?:@socialguard/db|pg|drizzle-orm)['\"]"
 
   - id: socialguard-no-dangerously-set-inner-html
     message: Avoid dangerouslySetInnerHTML to prevent DOM-based XSS vulnerabilities.

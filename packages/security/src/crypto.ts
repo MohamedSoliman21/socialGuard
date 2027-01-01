@@ -123,12 +123,17 @@ export function decryptSecret(ciphertext: string): string {
   }
   const [, ivStr, tagStr, dataStr] = parts;
   const key = getEncryptionKeyBuffer();
+  const authTag = Buffer.from(tagStr, 'base64url');
+  if (authTag.length !== 16) {
+    throw new Error('Invalid AES-GCM authentication tag length');
+  }
   const decipher = crypto.createDecipheriv(
     'aes-256-gcm',
     key,
-    Buffer.from(ivStr, 'base64url')
+    Buffer.from(ivStr, 'base64url'),
+    { authTagLength: 16 }
   );
-  decipher.setAuthTag(Buffer.from(tagStr, 'base64url'));
+  decipher.setAuthTag(authTag);
   const decrypted = Buffer.concat([
     decipher.update(Buffer.from(dataStr, 'base64url')),
     decipher.final(),

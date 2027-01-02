@@ -53,16 +53,16 @@ interface MembersResponse {
 }
 
 const MATRIX_CATEGORIES = [
-  { label: 'View posts, channels & analytics', perm: 'posts:read' },
-  { label: 'Create, edit & schedule posts', perm: 'posts:write' },
-  { label: 'Publish posts to channels', perm: 'posts:publish' },
-  { label: 'Connect & manage social accounts', perm: 'accounts:write' },
-  { label: 'Invoke MCP AI tools', perm: 'ai:invoke' },
-  { label: 'Approve AI draft requests', perm: 'ai:approve' },
-  { label: 'Invite members & change roles', perm: 'members:invite' },
-  { label: 'Create & revoke API keys / OAuth', perm: 'api_keys:write' },
-  { label: 'Inspect Security Center & audit logs', perm: 'security:read' },
-  { label: 'Delete organization (Owner only)', perm: 'org:delete' },
+  { labelKey: 'team.matrix.postsRead' as const, perm: 'posts:read' },
+  { labelKey: 'team.matrix.postsWrite' as const, perm: 'posts:write' },
+  { labelKey: 'team.matrix.postsPublish' as const, perm: 'posts:publish' },
+  { labelKey: 'team.matrix.accountsWrite' as const, perm: 'accounts:write' },
+  { labelKey: 'team.matrix.aiInvoke' as const, perm: 'ai:invoke' },
+  { labelKey: 'team.matrix.aiApprove' as const, perm: 'ai:approve' },
+  { labelKey: 'team.matrix.membersInvite' as const, perm: 'members:invite' },
+  { labelKey: 'team.matrix.apiKeysWrite' as const, perm: 'api_keys:write' },
+  { labelKey: 'team.matrix.securityRead' as const, perm: 'security:read' },
+  { labelKey: 'team.matrix.orgDelete' as const, perm: 'org:delete' },
 ] as const;
 
 export default function TeamPage() {
@@ -93,13 +93,13 @@ export default function TeamPage() {
       setInviteEmail('');
       queryClient.invalidateQueries({ queryKey: ['members'] });
       toast({
-        title: 'Secure invitation generated',
-        description: 'Single-use SHA-256 hashed link expires in 72 hours.',
+        title: t('team.toastInviteCreated'),
+        description: t('team.toastInviteCreatedDesc'),
         variant: 'success',
       });
     },
     onError: (err: Error) => {
-      toast({ title: 'Invite failed', description: err.message, variant: 'error' });
+      toast({ title: t('team.toastInviteFail'), description: err.message, variant: 'error' });
     },
   });
 
@@ -108,10 +108,10 @@ export default function TeamPage() {
       apiFetch(`/api/v1/members/${memberId}`, { method: 'PATCH', json: { role } }),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['members'] });
-      toast({ title: 'Role updated & logged to audit trail', variant: 'success' });
+      toast({ title: t('team.toastRoleUpdated'), variant: 'success' });
     },
     onError: (err: Error) => {
-      toast({ title: 'Role change blocked', description: err.message, variant: 'error' });
+      toast({ title: t('team.toastRoleBlocked'), description: err.message, variant: 'error' });
     },
   });
 
@@ -120,10 +120,10 @@ export default function TeamPage() {
       apiFetch(`/api/v1/members/${memberId}`, { method: 'DELETE' }),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['members'] });
-      toast({ title: 'Member removed from organization', variant: 'default' });
+      toast({ title: t('team.toastMemberRemoved'), variant: 'default' });
     },
     onError: (err: Error) => {
-      toast({ title: 'Removal blocked', description: err.message, variant: 'error' });
+      toast({ title: t('team.toastRemoveBlocked'), description: err.message, variant: 'error' });
     },
   });
 
@@ -131,9 +131,11 @@ export default function TeamPage() {
     mutationFn: (id: string) => apiFetch(`/api/v1/invitations/${id}`, { method: 'DELETE' }),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['members'] });
-      toast({ title: 'Invitation revoked', variant: 'default' });
+      toast({ title: t('team.toastInviteRevoked'), variant: 'default' });
     },
   });
+
+  const roleLabel = (role: Role) => t(`common.roles.${role}` as const);
 
   const actorRole = session?.activeOrganization.role;
 
@@ -165,7 +167,7 @@ export default function TeamPage() {
       {isLoading && <Skeleton className="h-40 w-full" />}
       {isError && (
         <ErrorBanner
-          message={error instanceof Error ? error.message : 'Unable to load members'}
+          message={error instanceof Error ? error.message : t('team.loadError')}
           onRetry={() => refetch()}
         />
       )}
@@ -174,20 +176,18 @@ export default function TeamPage() {
         <>
           <Card className="overflow-hidden">
             <CardHeader className="border-b border-[#EFECE6] pb-4">
-              <CardTitle>Organization Members ({data.members.length})</CardTitle>
-              <CardDescription>
-                Administrators cannot promote to Owner or modify existing Owners.
-              </CardDescription>
+              <CardTitle>{t('team.membersTitle', { count: data.members.length })}</CardTitle>
+              <CardDescription>{t('team.membersDesc')}</CardDescription>
             </CardHeader>
             <CardContent className="p-0">
               <Table>
                 <TableHeader>
                   <TableRow>
-                    <TableHead>Member</TableHead>
-                    <TableHead>Role</TableHead>
-                    <TableHead>Last Login</TableHead>
-                    <TableHead>Joined</TableHead>
-                    <TableHead className="text-right">Actions</TableHead>
+                    <TableHead>{t('team.colMember')}</TableHead>
+                    <TableHead>{t('common.role')}</TableHead>
+                    <TableHead>{t('team.colLastLogin')}</TableHead>
+                    <TableHead>{t('team.colJoined')}</TableHead>
+                    <TableHead className="text-end">{t('common.actions')}</TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
@@ -209,7 +209,7 @@ export default function TeamPage() {
                                 {m.name}{' '}
                                 {isSelf && (
                                   <span className="font-mono text-[10.5px] text-[#0F5C4D] font-normal">
-                                    (you)
+                                    {t('common.you')}
                                   </span>
                                 )}
                               </p>
@@ -232,13 +232,15 @@ export default function TeamPage() {
                               {ROLES.filter((r) => !(actorRole === 'ADMIN' && r === 'OWNER')).map(
                                 (r) => (
                                   <option key={r} value={r}>
-                                    {r}
+                                    {roleLabel(r)}
                                   </option>
                                 )
                               )}
                             </SelectNative>
                           ) : (
-                            <Badge className={ROLE_META[m.role]?.badgeClass}>{m.role}</Badge>
+                            <Badge className={ROLE_META[m.role]?.badgeClass}>
+                              {roleLabel(m.role)}
+                            </Badge>
                           )}
                         </TableCell>
                         <TableCell className="font-mono text-xs text-[#66635C] tabular-nums">
@@ -247,14 +249,14 @@ export default function TeamPage() {
                         <TableCell className="font-mono text-xs text-[#66635C] tabular-nums">
                           {formatDate(m.joinedAt)}
                         </TableCell>
-                        <TableCell className="text-right">
+                        <TableCell className="text-end">
                           {canEditTarget && (
                             <Button
                               size="icon"
                               variant="ghost"
                               className="h-8 w-8 text-[#716E67] hover:text-[#B91C1C]"
                               onClick={() => removeMutation.mutate(m.id)}
-                              aria-label={`Remove ${m.email}`}
+                              aria-label={t('team.removeAria', { email: m.email })}
                             >
                               <Trash2 className="h-3.5 w-3.5" />
                             </Button>
@@ -271,17 +273,19 @@ export default function TeamPage() {
           {can('members:invite') && data.invitations.length > 0 && (
             <Card className="overflow-hidden">
               <CardHeader className="border-b border-[#EFECE6] pb-4">
-                <CardTitle>Pending Invitations ({data.invitations.length})</CardTitle>
-                <CardDescription>Tokens are stored exclusively as SHA-256 hashes</CardDescription>
+                <CardTitle>
+                  {t('team.pendingInvitesTitle', { count: data.invitations.length })}
+                </CardTitle>
+                <CardDescription>{t('team.pendingInvitesDesc')}</CardDescription>
               </CardHeader>
               <CardContent className="p-0">
                 <Table>
                   <TableHeader>
                     <TableRow>
-                      <TableHead>Email</TableHead>
-                      <TableHead>Assigned Role</TableHead>
-                      <TableHead>Expires</TableHead>
-                      <TableHead className="text-right">Action</TableHead>
+                      <TableHead>{t('common.email')}</TableHead>
+                      <TableHead>{t('team.colAssignedRole')}</TableHead>
+                      <TableHead>{t('team.colExpires')}</TableHead>
+                      <TableHead className="text-end">{t('common.action')}</TableHead>
                     </TableRow>
                   </TableHeader>
                   <TableBody>
@@ -291,18 +295,20 @@ export default function TeamPage() {
                           {inv.email}
                         </TableCell>
                         <TableCell>
-                          <Badge className={ROLE_META[inv.role]?.badgeClass}>{inv.role}</Badge>
+                          <Badge className={ROLE_META[inv.role]?.badgeClass}>
+                            {roleLabel(inv.role)}
+                          </Badge>
                         </TableCell>
                         <TableCell className="font-mono text-xs text-[#66635C] tabular-nums">
                           {formatDateTime(inv.expiresAt)}
                         </TableCell>
-                        <TableCell className="text-right">
+                        <TableCell className="text-end">
                           <Button
                             size="sm"
                             variant="outline"
                             onClick={() => revokeInviteMutation.mutate(inv.id)}
                           >
-                            Revoke
+                            {t('common.revoke')}
                           </Button>
                         </TableCell>
                       </TableRow>
@@ -320,20 +326,18 @@ export default function TeamPage() {
         <CardHeader className="border-b border-[#EFECE6] pb-4">
           <div className="flex items-center gap-2">
             <ShieldCheck className="h-4 w-4 text-[#0F5C4D]" />
-            <CardTitle>Server-Enforced RBAC Permission Matrix</CardTitle>
+            <CardTitle>{t('team.matrixTitle')}</CardTitle>
           </div>
-          <CardDescription>
-            Every REST route, GraphQL resolver, and MCP tool evaluates these rules on the server.
-          </CardDescription>
+          <CardDescription>{t('team.matrixDesc')}</CardDescription>
         </CardHeader>
         <CardContent className="p-0">
           <Table>
             <TableHeader>
               <TableRow>
-                <TableHead>Capability</TableHead>
+                <TableHead>{t('team.colCapability')}</TableHead>
                 {ROLES.map((r) => (
                   <TableHead key={r} className="text-center font-mono">
-                    {r}
+                    {roleLabel(r)}
                   </TableHead>
                 ))}
               </TableRow>
@@ -341,7 +345,9 @@ export default function TeamPage() {
             <TableBody>
               {MATRIX_CATEGORIES.map((row) => (
                 <TableRow key={row.perm}>
-                  <TableCell className="text-xs font-medium text-[#141413]">{row.label}</TableCell>
+                  <TableCell className="text-xs font-medium text-[#141413]">
+                    {t(row.labelKey)}
+                  </TableCell>
                   {ROLES.map((role) => {
                     const allowed = ROLE_PERMISSIONS[role].includes(row.perm);
                     return (
@@ -367,19 +373,14 @@ export default function TeamPage() {
       <Dialog open={inviteOpen} onOpenChange={setInviteOpen}>
         <DialogContent>
           <DialogHeader>
-            <DialogTitle>Invite Team Member</DialogTitle>
-            <DialogDescription>
-              Generates a single-use cryptographic invitation link bound to the invitee&apos;s
-              email.
-            </DialogDescription>
+            <DialogTitle>{t('team.inviteDialogTitle')}</DialogTitle>
+            <DialogDescription>{t('team.inviteDialogDesc')}</DialogDescription>
           </DialogHeader>
 
           {createdInviteLink ? (
             <div className="space-y-4">
               <div className="rounded-md border border-[#BCE5D1] bg-[#ECF8F2] p-3.5 text-xs space-y-2">
-                <p className="font-semibold text-[#126645]">
-                  Copy this one-time invitation link now (token is hashed in PostgreSQL):
-                </p>
+                <p className="font-semibold text-[#126645]">{t('team.copyInviteNotice')}</p>
                 <code className="block break-all rounded bg-white p-2.5 border border-[#BCE5D1] text-[#141413]">
                   {createdInviteLink}
                 </code>
@@ -389,13 +390,13 @@ export default function TeamPage() {
                   variant="outline"
                   onClick={() => {
                     navigator.clipboard.writeText(createdInviteLink);
-                    toast({ title: 'Invite link copied', variant: 'success' });
+                    toast({ title: t('team.toastLinkCopied'), variant: 'success' });
                   }}
                 >
                   <Copy className="h-3.5 w-3.5" />
-                  Copy Link
+                  {t('team.copyLinkBtn')}
                 </Button>
-                <Button onClick={() => setInviteOpen(false)}>Done</Button>
+                <Button onClick={() => setInviteOpen(false)}>{t('common.done')}</Button>
               </DialogFooter>
             </div>
           ) : (
@@ -407,18 +408,18 @@ export default function TeamPage() {
               className="space-y-4"
             >
               <div className="space-y-1.5">
-                <Label htmlFor="inv-email">Email Address</Label>
+                <Label htmlFor="inv-email">{t('team.emailAddressLabel')}</Label>
                 <Input
                   id="inv-email"
                   type="email"
                   required
-                  placeholder="teammate@acmecloud.io"
+                  placeholder={t('team.emailPlaceholder')}
                   value={inviteEmail}
                   onChange={(e) => setInviteEmail(e.target.value)}
                 />
               </div>
               <div className="space-y-1.5">
-                <Label htmlFor="inv-role">Role</Label>
+                <Label htmlFor="inv-role">{t('common.role')}</Label>
                 <SelectNative
                   id="inv-role"
                   value={inviteRole}
@@ -426,18 +427,18 @@ export default function TeamPage() {
                 >
                   {ROLES.filter((r) => !(actorRole === 'ADMIN' && r === 'OWNER')).map((r) => (
                     <option key={r} value={r}>
-                      {r}
+                      {roleLabel(r)}
                     </option>
                   ))}
                 </SelectNative>
               </div>
               <DialogFooter>
                 <Button type="button" variant="outline" onClick={() => setInviteOpen(false)}>
-                  Cancel
+                  {t('common.cancel')}
                 </Button>
                 <Button type="submit" disabled={inviteMutation.isPending}>
                   <Mail className="h-4 w-4" />
-                  {inviteMutation.isPending ? 'Generating...' : 'Create Invitation'}
+                  {inviteMutation.isPending ? t('common.generating') : t('team.createInviteBtn')}
                 </Button>
               </DialogFooter>
             </form>

@@ -5,7 +5,15 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { TooltipProvider } from '@radix-ui/react-tooltip';
 import { AlertCircle, CheckCircle2, Info, X } from 'lucide-react';
 import { cn } from '@/lib/utils';
-import { getLocaleDir, translate, type Locale, type TranslationKey } from '@/lib/i18n';
+import {
+  getLocaleDir,
+  translate,
+  translateEnum,
+  type EnumCategory,
+  type Locale,
+  type TranslationKey,
+  type TranslationParams,
+} from '@/lib/i18n';
 
 interface ToastItem {
   id: string;
@@ -26,7 +34,8 @@ interface PreferencesContextValue {
   toggleTheme: () => void;
   locale: Locale;
   setLocale: (l: Locale) => void;
-  t: (key: TranslationKey) => string;
+  t: (key: TranslationKey, params?: TranslationParams) => string;
+  tEnum: (category: EnumCategory, value: string, fallback?: string) => string;
 }
 
 const ToastContext = createContext<ToastContextValue>({
@@ -39,7 +48,8 @@ const PreferencesContext = createContext<PreferencesContextValue>({
   toggleTheme: () => undefined,
   locale: 'en',
   setLocale: () => undefined,
-  t: (key) => translate('en', key),
+  t: (key, params) => translate('en', key, params),
+  tEnum: (category, value, fallback) => translateEnum('en', category, value, fallback),
 });
 
 export function useToast() {
@@ -94,8 +104,22 @@ export function Providers({ children }: { children: React.ReactNode }) {
     () => setThemeState((prev) => (prev === 'dark' ? 'light' : 'dark')),
     []
   );
-  const setLocale = useCallback((next: Locale) => setLocaleState(next), []);
-  const t = useCallback((key: TranslationKey) => translate(locale, key), [locale]);
+  const setLocale = useCallback((next: Locale) => {
+    if (typeof document !== 'undefined') {
+      document.documentElement.lang = next;
+      document.documentElement.dir = getLocaleDir(next);
+    }
+    setLocaleState(next);
+  }, []);
+  const t = useCallback(
+    (key: TranslationKey, params?: TranslationParams) => translate(locale, key, params),
+    [locale]
+  );
+  const tEnum = useCallback(
+    (category: EnumCategory, value: string, fallback?: string) =>
+      translateEnum(locale, category, value, fallback),
+    [locale]
+  );
 
   const [toasts, setToasts] = useState<ToastItem[]>([]);
 
@@ -115,13 +139,13 @@ export function Providers({ children }: { children: React.ReactNode }) {
     <QueryClientProvider client={queryClient}>
       <TooltipProvider delayDuration={200}>
         <PreferencesContext.Provider
-          value={{ theme, setTheme, toggleTheme, locale, setLocale, t }}
+          value={{ theme, setTheme, toggleTheme, locale, setLocale, t, tEnum }}
         >
           <ToastContext.Provider value={{ toast }}>
             {children}
             <div
               aria-live="polite"
-              className="fixed bottom-4 right-4 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none"
+              className="fixed bottom-4 end-4 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none"
             >
               {toasts.map((item) => (
                 <div
@@ -155,7 +179,7 @@ export function Providers({ children }: { children: React.ReactNode }) {
                   <button
                     onClick={() => dismiss(item.id)}
                     className="rounded p-0.5 text-[#716E67] hover:bg-black/5 hover:text-[#141413] transition-colors"
-                    aria-label="Dismiss notification"
+                    aria-label={t('common.dismissNotification')}
                   >
                     <X className="h-3.5 w-3.5" />
                   </button>

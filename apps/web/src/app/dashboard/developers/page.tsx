@@ -94,20 +94,20 @@ const DEFAULT_GQL_QUERY = `query TenantOverview {
 }`;
 
 const REST_DOCS = [
-  { method: 'GET', path: '/api/v1/posts?limit=20', scope: 'posts:read', desc: 'List paginated tenant posts (max limit=50)' },
-  { method: 'POST', path: '/api/v1/posts', scope: 'posts:write', desc: 'Create draft, scheduled, or published post' },
-  { method: 'GET', path: '/api/v1/social-accounts', scope: 'accounts:read', desc: 'List connected social accounts (tokens omitted)' },
-  { method: 'GET', path: '/api/v1/analytics?days=30', scope: 'analytics:read', desc: 'Aggregated engagement analytics & CSV export' },
-  { method: 'POST', path: '/api/v1/mcp/tools/list_scheduled_posts', scope: 'posts:read', desc: 'MCP tool endpoint for scheduled posts' },
-  { method: 'POST', path: '/api/graphql', scope: 'per-resolver', desc: 'GraphQL API (max depth 5, complexity 150, aliases 10)' },
-  { method: 'GET', path: '/.well-known/openid-configuration', scope: 'public', desc: 'OIDC & OAuth 2.0 PKCE discovery metadata' },
+  { method: 'GET', path: '/api/v1/posts?limit=20', scope: 'posts:read', descKey: 'developers.restDocs.d1' as const },
+  { method: 'POST', path: '/api/v1/posts', scope: 'posts:write', descKey: 'developers.restDocs.d2' as const },
+  { method: 'GET', path: '/api/v1/social-accounts', scope: 'accounts:read', descKey: 'developers.restDocs.d3' as const },
+  { method: 'GET', path: '/api/v1/analytics?days=30', scope: 'analytics:read', descKey: 'developers.restDocs.d4' as const },
+  { method: 'POST', path: '/api/v1/mcp/tools/list_scheduled_posts', scope: 'posts:read', descKey: 'developers.restDocs.d5' as const },
+  { method: 'POST', path: '/api/graphql', scope: 'per-resolver', descKey: 'developers.restDocs.d6' as const },
+  { method: 'GET', path: '/.well-known/openid-configuration', scope: 'public', descKey: 'developers.restDocs.d7' as const },
 ];
 
 export default function DevelopersPage() {
   const { session, can } = useSession();
   const queryClient = useQueryClient();
   const { toast } = useToast();
-  const { t } = usePreferences();
+  const { t, tEnum } = usePreferences();
 
   // API Key creation state
   const [createKeyOpen, setCreateKeyOpen] = useState(false);
@@ -158,13 +158,17 @@ export default function DevelopersPage() {
       setKeyName('');
       queryClient.invalidateQueries({ queryKey: ['api-keys'] });
       toast({
-        title: 'API key generated',
-        description: 'Copy it now — only the SHA-256 hash is stored.',
+        title: t('developers.toastKeyCreated'),
+        description: t('developers.toastKeyCreatedDesc'),
         variant: 'success',
       });
     },
     onError: (err: Error) => {
-      toast({ title: 'Key creation failed', description: err.message, variant: 'error' });
+      toast({
+        title: t('developers.toastKeyCreateFail'),
+        description: err.message,
+        variant: 'error',
+      });
     },
   });
 
@@ -175,10 +179,10 @@ export default function DevelopersPage() {
       setRevealedKey(res.plaintextKey);
       setCreateKeyOpen(true);
       queryClient.invalidateQueries({ queryKey: ['api-keys'] });
-      toast({ title: 'Key rotated; previous key revoked immediately', variant: 'success' });
+      toast({ title: t('developers.toastKeyRotated'), variant: 'success' });
     },
     onError: (err: Error) => {
-      toast({ title: 'Rotation failed', description: err.message, variant: 'error' });
+      toast({ title: t('developers.toastRotateFail'), description: err.message, variant: 'error' });
     },
   });
 
@@ -186,7 +190,7 @@ export default function DevelopersPage() {
     mutationFn: (id: string) => apiFetch(`/api/v1/api-keys/${id}`, { method: 'DELETE' }),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['api-keys'] });
-      toast({ title: 'API key revoked', variant: 'default' });
+      toast({ title: t('developers.toastKeyRevoked'), variant: 'default' });
     },
   });
 
@@ -200,10 +204,10 @@ export default function DevelopersPage() {
       setRevealedClientSecret({ clientId: res.client.clientId, secret: res.clientSecret });
       setClientName('');
       queryClient.invalidateQueries({ queryKey: ['oauth-clients'] });
-      toast({ title: 'OAuth 2.0 client registered', variant: 'success' });
+      toast({ title: t('developers.toastOauthCreated'), variant: 'success' });
     },
     onError: (err: Error) => {
-      toast({ title: 'Client creation failed', description: err.message, variant: 'error' });
+      toast({ title: t('developers.toastOauthFail'), description: err.message, variant: 'error' });
     },
   });
 
@@ -211,7 +215,7 @@ export default function DevelopersPage() {
     mutationFn: (id: string) => apiFetch(`/api/v1/oauth-clients/${id}`, { method: 'DELETE' }),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['oauth-clients'] });
-      toast({ title: 'OAuth client revoked', variant: 'default' });
+      toast({ title: t('developers.toastOauthRevoked'), variant: 'default' });
     },
   });
 
@@ -221,7 +225,11 @@ export default function DevelopersPage() {
       setRestResult(JSON.stringify(res, null, 2));
     } catch (err) {
       setRestResult(
-        JSON.stringify({ error: err instanceof Error ? err.message : 'Failed' }, null, 2)
+        JSON.stringify(
+          { error: err instanceof Error ? err.message : t('common.unableToLoad') },
+          null,
+          2
+        )
       );
     }
   };
@@ -232,7 +240,11 @@ export default function DevelopersPage() {
       setGqlResult(JSON.stringify(res, null, 2));
     } catch (err) {
       setGqlResult(
-        JSON.stringify({ error: err instanceof Error ? err.message : 'Failed' }, null, 2)
+        JSON.stringify(
+          { error: err instanceof Error ? err.message : t('common.unableToLoad') },
+          null,
+          2
+        )
       );
     }
   };
@@ -285,36 +297,33 @@ export default function DevelopersPage() {
         {/* API Keys Tab */}
         <TabsContent value="keys" className="space-y-4">
           {!canManageKeys ? (
-            <PermissionNotice requiredRole="Administrator or Owner" />
+            <PermissionNotice requiredRole={t('common.adminOrOwner')} />
           ) : (
             <Card className="overflow-hidden">
               <CardHeader className="border-b border-[#EFECE6] pb-4">
-                <CardTitle>Scoped API & MCP Agent Keys</CardTitle>
-                <CardDescription>
-                  Keys are SHA-256 hashed at rest and strictly intersected with the creator&apos;s
-                  active organization role permissions.
-                </CardDescription>
+                <CardTitle>{t('developers.keysCardTitle')}</CardTitle>
+                <CardDescription>{t('developers.keysCardDesc')}</CardDescription>
               </CardHeader>
               <CardContent className="p-0">
                 {keysQuery.data?.apiKeys.length === 0 ? (
                   <div className="p-6">
                     <EmptyState
                       icon={<KeyRound className="h-5 w-5" />}
-                      title="No API keys yet"
-                      description="Create a least-privilege API key or MCP agent credential."
+                      title={t('developers.emptyKeysTitle')}
+                      description={t('developers.emptyKeysDesc')}
                     />
                   </div>
                 ) : (
                   <Table>
                     <TableHeader>
                       <TableRow>
-                        <TableHead>Name & Token</TableHead>
-                        <TableHead>Type</TableHead>
-                        <TableHead>Scopes</TableHead>
-                        <TableHead>Status</TableHead>
-                        <TableHead>Usage / Last Used</TableHead>
-                        <TableHead>Expires</TableHead>
-                        <TableHead className="text-right">Actions</TableHead>
+                        <TableHead>{t('developers.colNameToken')}</TableHead>
+                        <TableHead>{t('developers.colType')}</TableHead>
+                        <TableHead>{t('developers.colScopes')}</TableHead>
+                        <TableHead>{t('common.status')}</TableHead>
+                        <TableHead>{t('developers.colUsage')}</TableHead>
+                        <TableHead>{t('developers.colExpires')}</TableHead>
+                        <TableHead className="text-end">{t('common.actions')}</TableHead>
                       </TableRow>
                     </TableHeader>
                     <TableBody>
@@ -331,7 +340,9 @@ export default function DevelopersPage() {
                               variant={k.keyType === 'mcp_agent' ? 'default' : 'secondary'}
                               className="font-mono text-[10px]"
                             >
-                              {k.keyType === 'mcp_agent' ? 'MCP Agent' : 'REST / GQL'}
+                              {k.keyType === 'mcp_agent'
+                                ? t('developers.mcpAgent')
+                                : t('developers.restGql')}
                             </Badge>
                           </TableCell>
                           <TableCell className="max-w-xs">
@@ -354,17 +365,19 @@ export default function DevelopersPage() {
                               }
                               className="font-mono text-[10px]"
                             >
-                              {k.status}
+                              {tEnum('statuses', k.status)}
                             </Badge>
                           </TableCell>
                           <TableCell className="text-xs text-[#66635C] tabular-nums">
-                            <p className="font-mono text-[#141413]">{k.usageCount} calls</p>
+                            <p className="font-mono text-[#141413]">
+                              {t('developers.callsCount', { count: k.usageCount })}
+                            </p>
                             <p>{formatDateTime(k.lastUsedAt)}</p>
                           </TableCell>
                           <TableCell className="font-mono text-xs text-[#66635C] tabular-nums">
                             {formatDate(k.expiresAt)}
                           </TableCell>
-                          <TableCell className="text-right">
+                          <TableCell className="text-end">
                             {k.status === 'ACTIVE' && can('api_keys:write') && (
                               <div className="flex justify-end gap-1">
                                 <Button
@@ -373,14 +386,14 @@ export default function DevelopersPage() {
                                   onClick={() => rotateKeyMutation.mutate(k.id)}
                                 >
                                   <RefreshCw className="h-3 w-3" />
-                                  Rotate
+                                  {t('common.rotate')}
                                 </Button>
                                 <Button
                                   size="icon"
                                   variant="ghost"
                                   className="h-8 w-8 text-[#716E67] hover:text-[#B91C1C]"
                                   onClick={() => revokeKeyMutation.mutate(k.id)}
-                                  aria-label={`Revoke ${k.name}`}
+                                  aria-label={t('developers.revokeAria', { name: k.name })}
                                 >
                                   <Trash2 className="h-3.5 w-3.5" />
                                 </Button>
@@ -400,21 +413,18 @@ export default function DevelopersPage() {
         {/* OAuth 2.0 / OIDC Tab */}
         <TabsContent value="oauth" className="space-y-4">
           {!can('oauth:read') ? (
-            <PermissionNotice requiredRole="Administrator or Owner" />
+            <PermissionNotice requiredRole={t('common.adminOrOwner')} />
           ) : (
             <Card className="overflow-hidden">
               <CardHeader className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-[#EFECE6] pb-4">
                 <div>
-                  <CardTitle>OAuth 2.0 & OIDC Applications</CardTitle>
-                  <CardDescription>
-                    Enforces PKCE (S256), exact redirect URI allowlisting, single-use auth codes,
-                    and rotating refresh tokens with reuse detection.
-                  </CardDescription>
+                  <CardTitle>{t('developers.oauthCardTitle')}</CardTitle>
+                  <CardDescription>{t('developers.oauthCardDesc')}</CardDescription>
                 </div>
                 <div className="flex flex-wrap gap-2">
                   <Button variant="outline" size="sm" asChild>
                     <a href="/.well-known/openid-configuration" target="_blank" rel="noreferrer">
-                      OIDC Discovery JSON
+                      {t('developers.oidcDiscoveryBtn')}
                     </a>
                   </Button>
                   {can('oauth:write') && (
@@ -426,7 +436,7 @@ export default function DevelopersPage() {
                       }}
                     >
                       <Plus className="h-3.5 w-3.5" />
-                      Register OAuth App
+                      {t('developers.registerOauthBtn')}
                     </Button>
                   )}
                 </div>
@@ -435,11 +445,11 @@ export default function DevelopersPage() {
                 <Table>
                   <TableHeader>
                     <TableRow>
-                      <TableHead>Application</TableHead>
-                      <TableHead>Client ID</TableHead>
-                      <TableHead>Allowed Scopes</TableHead>
-                      <TableHead>Status</TableHead>
-                      <TableHead className="text-right">Action</TableHead>
+                      <TableHead>{t('developers.colApplication')}</TableHead>
+                      <TableHead>{t('developers.colClientId')}</TableHead>
+                      <TableHead>{t('developers.colAllowedScopes')}</TableHead>
+                      <TableHead>{t('common.status')}</TableHead>
+                      <TableHead className="text-end">{t('common.action')}</TableHead>
                     </TableRow>
                   </TableHeader>
                   <TableBody>
@@ -463,17 +473,17 @@ export default function DevelopersPage() {
                             variant={c.status === 'ACTIVE' ? 'success' : 'destructive'}
                             className="font-mono text-[10px]"
                           >
-                            {c.status}
+                            {tEnum('statuses', c.status)}
                           </Badge>
                         </TableCell>
-                        <TableCell className="text-right">
+                        <TableCell className="text-end">
                           {c.status === 'ACTIVE' && can('oauth:write') && (
                             <Button
                               size="sm"
                               variant="outline"
                               onClick={() => revokeOAuthMutation.mutate(c.id)}
                             >
-                              Revoke
+                              {t('common.revoke')}
                             </Button>
                           )}
                         </TableCell>
@@ -491,10 +501,8 @@ export default function DevelopersPage() {
           <div className="grid gap-6 lg:grid-cols-2">
             <Card>
               <CardHeader className="border-b border-[#EFECE6] pb-4">
-                <CardTitle>REST API v1 Reference</CardTitle>
-                <CardDescription>
-                  Authenticate via Bearer API key, OAuth JWT, or HttpOnly session + CSRF token.
-                </CardDescription>
+                <CardTitle>{t('developers.restCardTitle')}</CardTitle>
+                <CardDescription>{t('developers.restCardDesc')}</CardDescription>
               </CardHeader>
               <CardContent className="p-0">
                 <div className="divide-y divide-[#EFECE6]">
@@ -517,7 +525,7 @@ export default function DevelopersPage() {
                           {ep.scope}
                         </Badge>
                       </div>
-                      <p className="text-[#66635C]">{ep.desc}</p>
+                      <p className="text-[#66635C]">{t(ep.descKey)}</p>
                     </div>
                   ))}
                 </div>
@@ -526,10 +534,8 @@ export default function DevelopersPage() {
 
             <Card>
               <CardHeader className="border-b border-[#EFECE6] pb-4">
-                <CardTitle>Live REST Endpoint Tester</CardTitle>
-                <CardDescription>
-                  Executes an authenticated GET request inside your current organization context.
-                </CardDescription>
+                <CardTitle>{t('developers.restTesterTitle')}</CardTitle>
+                <CardDescription>{t('developers.restTesterDesc')}</CardDescription>
               </CardHeader>
               <CardContent className="pt-4 space-y-3">
                 <div className="flex gap-2">
@@ -540,11 +546,11 @@ export default function DevelopersPage() {
                   />
                   <Button onClick={runRestTest}>
                     <Play className="h-3.5 w-3.5" />
-                    Send
+                    {t('common.send')}
                   </Button>
                 </div>
                 <pre className="h-[340px] overflow-auto rounded-md border border-[#262826] bg-[#151615] p-3.5 text-[11px] font-mono text-[#E8E6E0]">
-                  {restResult || '// Click Send to inspect the live JSON response'}
+                  {restResult || t('developers.restPlaceholder')}
                 </pre>
               </CardContent>
             </Card>
@@ -556,9 +562,7 @@ export default function DevelopersPage() {
           <div className="rounded-md border border-[#B8DBD0] bg-[#EAF3F0] p-3.5 text-xs text-[#0B463B] flex items-center gap-2.5">
             <ShieldCheck className="h-4 w-4 text-[#0F5C4D] shrink-0" />
             <span>
-              <strong>GraphQL Security Controls Active:</strong> Max Depth = 5 · Max Complexity =
-              150 · Max Aliases = 10 · Max Pagination Limit = 50 · Per-Resolver RBAC & Tenant
-              Isolation.
+              <strong>{t('developers.gqlBannerStrong')}</strong> {t('developers.gqlBannerBody')}
             </span>
           </div>
           <div className="grid gap-6 lg:grid-cols-2">
@@ -567,7 +571,7 @@ export default function DevelopersPage() {
                 <div>
                   <CardTitle className="flex items-center gap-1.5">
                     <Code2 className="h-4 w-4 text-[#0F5C4D]" />
-                    GraphQL Query
+                    {t('developers.gqlQueryTitle')}
                   </CardTitle>
                   <CardDescription className="font-mono">POST /api/graphql</CardDescription>
                 </div>
@@ -581,11 +585,11 @@ export default function DevelopersPage() {
                       )
                     }
                   >
-                    Test Alias Limit
+                    {t('developers.testAliasBtn')}
                   </Button>
                   <Button size="sm" onClick={runGraphql}>
                     <Play className="h-3.5 w-3.5" />
-                    Execute
+                    {t('developers.executeBtn')}
                   </Button>
                 </div>
               </CardHeader>
@@ -601,12 +605,12 @@ export default function DevelopersPage() {
 
             <Card>
               <CardHeader className="border-b border-[#EFECE6] pb-4">
-                <CardTitle>GraphQL Response</CardTitle>
-                <CardDescription>Sanitized errors with request correlation ID</CardDescription>
+                <CardTitle>{t('developers.gqlResponseTitle')}</CardTitle>
+                <CardDescription>{t('developers.gqlResponseDesc')}</CardDescription>
               </CardHeader>
               <CardContent className="pt-4">
                 <pre className="h-[340px] overflow-auto rounded-md border border-[#262826] bg-[#151615] p-3.5 text-[11px] font-mono text-[#5EEAD4]">
-                  {gqlResult || '// Click Execute to run query against /api/graphql'}
+                  {gqlResult || t('developers.gqlPlaceholder')}
                 </pre>
               </CardContent>
             </Card>
@@ -619,12 +623,14 @@ export default function DevelopersPage() {
         <DialogContent className="max-w-xl">
           <DialogHeader>
             <DialogTitle>
-              {revealedKey ? 'Save Your New Credential' : 'Create Scoped API Key'}
+              {revealedKey
+                ? t('developers.keyDialogSaveTitle')
+                : t('developers.keyDialogCreateTitle')}
             </DialogTitle>
             <DialogDescription>
               {revealedKey
-                ? 'For your security, this secret is displayed once and never retrievable again.'
-                : 'Grant only the minimum OAuth scopes required for your integration or MCP AI agent.'}
+                ? t('developers.keyDialogSaveDesc')
+                : t('developers.keyDialogCreateDesc')}
             </DialogDescription>
           </DialogHeader>
 
@@ -633,7 +639,7 @@ export default function DevelopersPage() {
               <div className="rounded-md border border-[#BCE5D1] bg-[#ECF8F2] p-4 space-y-2">
                 <p className="text-xs font-semibold text-[#126645] flex items-center gap-1.5">
                   <CheckCircle2 className="h-4 w-4 text-[#0F5C4D]" />
-                  One-Time Secret Key
+                  {t('developers.oneTimeSecret')}
                 </p>
                 <code className="block break-all rounded bg-white border border-[#BCE5D1] p-2.5 text-xs font-mono text-[#141413]">
                   {revealedKey}
@@ -644,13 +650,13 @@ export default function DevelopersPage() {
                   variant="outline"
                   onClick={() => {
                     navigator.clipboard.writeText(revealedKey);
-                    toast({ title: 'API key copied to clipboard', variant: 'success' });
+                    toast({ title: t('developers.toastKeyCopied'), variant: 'success' });
                   }}
                 >
                   <Copy className="h-3.5 w-3.5" />
-                  Copy Key
+                  {t('developers.copyKey')}
                 </Button>
-                <Button onClick={() => setCreateKeyOpen(false)}>Done</Button>
+                <Button onClick={() => setCreateKeyOpen(false)}>{t('common.done')}</Button>
               </DialogFooter>
             </div>
           ) : (
@@ -663,30 +669,30 @@ export default function DevelopersPage() {
             >
               <div className="grid sm:grid-cols-2 gap-3">
                 <div className="space-y-1.5">
-                  <Label htmlFor="key-name">Key Name</Label>
+                  <Label htmlFor="key-name">{t('developers.keyNameLabel')}</Label>
                   <Input
                     id="key-name"
                     required
-                    placeholder="CI Analytics Sync / MCP Agent"
+                    placeholder={t('developers.keyNamePlaceholder')}
                     value={keyName}
                     onChange={(e) => setKeyName(e.target.value)}
                   />
                 </div>
                 <div className="space-y-1.5">
-                  <Label htmlFor="key-type">Credential Type</Label>
+                  <Label htmlFor="key-type">{t('developers.keyTypeLabel')}</Label>
                   <SelectNative
                     id="key-type"
                     value={keyType}
                     onChange={(e) => setKeyType(e.target.value as 'api' | 'mcp_agent')}
                   >
-                    <option value="api">Standard REST/GraphQL API Key (sg_live_)</option>
-                    <option value="mcp_agent">MCP AI Agent Key (sg_agent_)</option>
+                    <option value="api">{t('developers.keyTypeApi')}</option>
+                    <option value="mcp_agent">{t('developers.keyTypeMcp')}</option>
                   </SelectNative>
                 </div>
               </div>
 
               <div className="space-y-1.5">
-                <Label htmlFor="key-expiry">Expiration (Days)</Label>
+                <Label htmlFor="key-expiry">{t('developers.keyExpiryLabel')}</Label>
                 <Input
                   id="key-expiry"
                   type="number"
@@ -698,7 +704,7 @@ export default function DevelopersPage() {
               </div>
 
               <div className="space-y-2">
-                <Label>Least-Privilege Scopes ({selectedScopes.length} selected)</Label>
+                <Label>{t('developers.scopesSelected', { count: selectedScopes.length })}</Label>
                 <div className="grid sm:grid-cols-2 gap-1.5 max-h-48 overflow-y-auto rounded-md border border-[#E5E2DC] p-2.5 bg-[#FAF9F6]">
                   {OAUTH_SCOPES.filter((s) => !['openid', 'profile', 'email'].includes(s)).map(
                     (scope) => {
@@ -717,7 +723,7 @@ export default function DevelopersPage() {
                           <span>
                             <span className="font-mono font-medium text-[#141413]">{scope}</span>
                             <span className="block text-[10px] text-[#66635C]">
-                              {SCOPE_DESCRIPTIONS[scope]}
+                              {tEnum('scopes', scope, SCOPE_DESCRIPTIONS[scope])}
                             </span>
                           </span>
                         </label>
@@ -729,10 +735,12 @@ export default function DevelopersPage() {
 
               <DialogFooter>
                 <Button type="button" variant="outline" onClick={() => setCreateKeyOpen(false)}>
-                  Cancel
+                  {t('common.cancel')}
                 </Button>
                 <Button type="submit" disabled={createKeyMutation.isPending}>
-                  {createKeyMutation.isPending ? 'Generating...' : 'Generate Key'}
+                  {createKeyMutation.isPending
+                    ? t('common.generating')
+                    : t('developers.generateKeyBtn')}
                 </Button>
               </DialogFooter>
             </form>
@@ -744,15 +752,13 @@ export default function DevelopersPage() {
       <Dialog open={createClientOpen} onOpenChange={setCreateClientOpen}>
         <DialogContent>
           <DialogHeader>
-            <DialogTitle>Register OAuth 2.0 / OIDC Client</DialogTitle>
-            <DialogDescription>
-              Issues a client_id and hashed client_secret enforcing PKCE S256.
-            </DialogDescription>
+            <DialogTitle>{t('developers.oauthDialogTitle')}</DialogTitle>
+            <DialogDescription>{t('developers.oauthDialogDesc')}</DialogDescription>
           </DialogHeader>
           {revealedClientSecret ? (
             <div className="space-y-3 text-xs">
               <div className="rounded-md border border-[#BCE5D1] bg-[#ECF8F2] p-3.5 space-y-2">
-                <p className="font-semibold text-[#126645]">Save OAuth Client Credentials Now</p>
+                <p className="font-semibold text-[#126645]">{t('developers.saveOauthCreds')}</p>
                 <p className="font-mono break-all text-[#141413]">
                   client_id: {revealedClientSecret.clientId}
                 </p>
@@ -761,7 +767,7 @@ export default function DevelopersPage() {
                 </p>
               </div>
               <DialogFooter>
-                <Button onClick={() => setCreateClientOpen(false)}>Done</Button>
+                <Button onClick={() => setCreateClientOpen(false)}>{t('common.done')}</Button>
               </DialogFooter>
             </div>
           ) : (
@@ -773,17 +779,17 @@ export default function DevelopersPage() {
               className="space-y-4"
             >
               <div className="space-y-1.5">
-                <Label htmlFor="oauth-name">App Name</Label>
+                <Label htmlFor="oauth-name">{t('developers.appNameLabel')}</Label>
                 <Input
                   id="oauth-name"
                   required
-                  placeholder="SocialGuard CLI / Partner App"
+                  placeholder={t('developers.appNamePlaceholder')}
                   value={clientName}
                   onChange={(e) => setClientName(e.target.value)}
                 />
               </div>
               <div className="space-y-1.5">
-                <Label htmlFor="oauth-redirect">Redirect URI (HTTPS or localhost)</Label>
+                <Label htmlFor="oauth-redirect">{t('developers.redirectUriLabel')}</Label>
                 <Input
                   id="oauth-redirect"
                   required
@@ -807,10 +813,10 @@ export default function DevelopersPage() {
               </div>
               <DialogFooter>
                 <Button type="button" variant="outline" onClick={() => setCreateClientOpen(false)}>
-                  Cancel
+                  {t('common.cancel')}
                 </Button>
                 <Button type="submit" disabled={createOAuthMutation.isPending}>
-                  Register App
+                  {t('developers.registerAppBtn')}
                 </Button>
               </DialogFooter>
             </form>

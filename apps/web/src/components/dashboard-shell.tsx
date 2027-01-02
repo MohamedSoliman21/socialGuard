@@ -25,6 +25,7 @@ import {
 import { apiFetch } from '@/lib/api-client';
 import { useSession } from '@/lib/use-session';
 import { cn, getInitials, ROLE_META } from '@/lib/utils';
+import type { TranslationKey } from '@/lib/i18n';
 import { usePreferences, useToast } from '@/components/providers';
 import { SocialGuardLogo, SocialGuardMark } from '@/components/brand-logo';
 import { CommandPalette } from '@/components/command-palette';
@@ -40,8 +41,6 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@/components/ui/dialog';
-
-import type { TranslationKey } from '@/lib/i18n';
 
 interface NavGroup {
   labelKey: TranslationKey;
@@ -80,6 +79,13 @@ const NAV_GROUPS: NavGroup[] = [
   },
 ];
 
+const ROLE_LABEL_KEYS: Record<string, TranslationKey> = {
+  OWNER: 'common.roles.OWNER',
+  ADMIN: 'common.roles.ADMIN',
+  EDITOR: 'common.roles.EDITOR',
+  VIEWER: 'common.roles.VIEWER',
+};
+
 export function DashboardShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const router = useRouter();
@@ -101,13 +107,13 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
       setOrgMenuOpen(false);
       await queryClient.invalidateQueries();
       toast({
-        title: 'Organization switched',
-        description: 'Tenant context updated securely.',
+        title: t('shell.toastOrgSwitched'),
+        description: t('shell.toastOrgSwitchedDesc'),
         variant: 'success',
       });
     },
     onError: (err: Error) => {
-      toast({ title: 'Failed to switch organization', description: err.message, variant: 'error' });
+      toast({ title: t('shell.toastOrgSwitchFail'), description: err.message, variant: 'error' });
     },
   });
 
@@ -119,13 +125,13 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
       setNewOrgName('');
       await queryClient.invalidateQueries();
       toast({
-        title: 'Organization created',
-        description: 'Switched to your new isolated workspace.',
+        title: t('shell.toastOrgCreated'),
+        description: t('shell.toastOrgCreatedDesc'),
         variant: 'success',
       });
     },
     onError: (err: Error) => {
-      toast({ title: 'Could not create organization', description: err.message, variant: 'error' });
+      toast({ title: t('shell.toastOrgCreateFail'), description: err.message, variant: 'error' });
     },
   });
 
@@ -144,13 +150,12 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
           <div className="mx-auto mb-4 flex justify-center">
             <SocialGuardMark size={40} />
           </div>
-          <h2 className="text-lg font-semibold text-[#141413]">Session Expired</h2>
+          <h2 className="text-lg font-semibold text-[#141413]">{t('shell.sessionExpiredTitle')}</h2>
           <p className="text-xs text-[#66635C] mt-1.5 leading-relaxed">
-            Your authentication session is no longer valid. Please sign in again to restore tenant
-            access.
+            {t('shell.sessionExpiredDesc')}
           </p>
           <Button asChild className="mt-5 w-full">
-            <Link href="/login">Go to Sign In</Link>
+            <Link href="/login">{t('shell.goToSignIn')}</Link>
           </Button>
         </div>
       </div>
@@ -158,10 +163,12 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
   }
 
   const activeOrg = session?.activeOrganization;
-  const roleInfo = ROLE_META[activeOrg?.role || 'VIEWER'] ?? ROLE_META.VIEWER;
+  const activeRoleKey = activeOrg?.role || 'VIEWER';
+  const roleInfo = ROLE_META[activeRoleKey] ?? ROLE_META.VIEWER;
+  const roleLabel = t(ROLE_LABEL_KEYS[activeRoleKey] ?? 'common.roles.VIEWER');
 
   const sidebarContent = (
-    <div className="flex h-full flex-col bg-[#151615] text-[#F5F4F0] border-r border-[#242624]">
+    <div className="flex h-full flex-col bg-[#151615] text-[#F5F4F0] border-e border-[#242624]">
       {/* Brand Lockup */}
       <div className="flex h-14 items-center justify-between px-4 border-b border-[#242624]">
         <Link
@@ -173,7 +180,7 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
         <button
           onClick={() => setMobileOpen(false)}
           className="lg:hidden rounded p-1 text-[#A8A69F] hover:bg-[#232523] hover:text-white"
-          aria-label="Close navigation"
+          aria-label={t('shell.closeNavigation')}
         >
           <X className="h-4 w-4" />
         </button>
@@ -184,8 +191,8 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
         <button
           type="button"
           onClick={() => setOrgMenuOpen((v) => !v)}
-          className="flex w-full items-center justify-between rounded-md border border-[#2A2D2B] bg-[#1C1E1D] px-2.5 py-2 text-left hover:border-[#3A3F3C] hover:bg-[#212422] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#34D399]"
-          aria-label="Switch organization"
+          className="flex w-full items-center justify-between rounded-md border border-[#2A2D2B] bg-[#1C1E1D] px-2.5 py-2 text-start hover:border-[#3A3F3C] hover:bg-[#212422] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#34D399]"
+          aria-label={t('shell.switchOrganization')}
         >
           <div className="flex items-center gap-2.5 min-w-0">
             <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded border border-[#2E4E44] bg-[#122620] font-mono text-[11px] font-semibold text-[#5EEAD4]">
@@ -193,7 +200,7 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
             </div>
             <div className="min-w-0">
               <p className="truncate text-[12.5px] font-medium text-[#F5F4F0] leading-tight">
-                {isLoading ? 'Loading workspace...' : activeOrg?.name ?? 'Workspace'}
+                {isLoading ? t('shell.loadingWorkspace') : activeOrg?.name ?? t('shell.workspaceFallback')}
               </p>
               <p className="truncate font-mono text-[10.5px] text-[#8E8C84] mt-0.5">
                 {activeOrg?.slug ?? 'multi-tenant'}
@@ -204,9 +211,9 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
         </button>
 
         {orgMenuOpen && session && (
-          <div className="absolute left-3 right-3 top-[66px] z-30 rounded-md border border-[#2E312F] bg-[#1B1D1C] p-1.5 shadow-elevated">
+          <div className="absolute start-3 end-3 top-[66px] z-30 rounded-md border border-[#2E312F] bg-[#1B1D1C] p-1.5 shadow-elevated">
             <p className="px-2 py-1 font-mono text-[10px] font-medium uppercase tracking-[0.08em] text-[#8E8C84]">
-              Organizations ({session.organizations.length})
+              {t('shell.organizationsCount', { count: session.organizations.length })}
             </p>
             <div className="max-h-48 overflow-y-auto space-y-0.5">
               {session.organizations.map((org) => (
@@ -228,9 +235,9 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
                   )}
                 >
                   <span className="truncate">{org.name}</span>
-                  <span className="flex items-center gap-1.5 shrink-0 ml-2">
+                  <span className="flex items-center gap-1.5 shrink-0 ms-2">
                     <span className="font-mono text-[10px] uppercase text-[#8E8C84]">
-                      {org.role}
+                      {t(ROLE_LABEL_KEYS[org.role] ?? 'common.roles.VIEWER')}
                     </span>
                     {org.id === activeOrg?.id && <Check className="h-3.5 w-3.5 text-[#34D399]" />}
                   </span>
@@ -247,7 +254,7 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
                 className="flex w-full items-center gap-2 rounded px-2 py-1.5 text-xs font-medium text-[#5EEAD4] hover:bg-[#192D26] transition-colors"
               >
                 <Plus className="h-3.5 w-3.5" />
-                Create Organization
+                {t('shell.createOrganization')}
               </button>
             </div>
           </div>
@@ -255,7 +262,10 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
       </div>
 
       {/* Grouped Navigation */}
-      <nav className="flex-1 overflow-y-auto px-3 py-4 space-y-5" aria-label="Main navigation">
+      <nav
+        className="flex-1 overflow-y-auto px-3 py-4 space-y-5"
+        aria-label={t('shell.mainNavigation')}
+      >
         {NAV_GROUPS.map((group) => (
           <div key={group.labelKey}>
             <p className="px-2.5 mb-1.5 font-mono text-[10px] font-medium uppercase tracking-[0.09em] text-[#7D7B74]">
@@ -318,8 +328,8 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
             type="button"
             className="flex h-7 w-7 shrink-0 items-center justify-center rounded text-[#8E8C84] hover:bg-[#2A2D2B] hover:text-[#F87171] transition-colors"
             onClick={() => logoutMutation.mutate()}
-            title="Sign out"
-            aria-label="Sign out"
+            title={t('shell.signOut')}
+            aria-label={t('shell.signOut')}
           >
             <LogOut className="h-3.5 w-3.5" />
           </button>
@@ -354,7 +364,7 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
               type="button"
               onClick={() => setMobileOpen(true)}
               className="lg:hidden rounded-md p-1.5 text-[#57554F] hover:bg-[#EFECE6]"
-              aria-label="Open navigation menu"
+              aria-label={t('shell.openNavigation')}
             >
               <Menu className="h-5 w-5" />
             </button>
@@ -373,7 +383,7 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
               type="button"
               onClick={() => setCommandOpen(true)}
               className="hidden md:inline-flex items-center gap-2 rounded-md border border-[#DCD8CF] bg-[#FAF9F6] px-2.5 py-1.5 text-xs text-[#66635C] hover:border-[#C2BDB2] hover:text-[#141413] transition-colors"
-              aria-label="Open command palette"
+              aria-label={t('shell.openCommandPalette')}
             >
               <Search className="h-3.5 w-3.5" />
               <span>{t('shell.quickJump')}</span>
@@ -384,13 +394,13 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
             <PreferencesControls />
             {activeOrg && (
               <Badge className={cn('border font-medium', roleInfo.badgeClass)}>
-                Role: {roleInfo.label}
+                {t('shell.role')}: {roleLabel}
               </Badge>
             )}
             <Button variant="outline" size="sm" asChild>
               <Link href="/dashboard/security">
                 <ShieldAlert className="h-3.5 w-3.5 text-[#0F5C4D]" />
-                <span className="hidden sm:inline">Security Center</span>
+                <span className="hidden sm:inline">{t('shell.nav.security')}</span>
               </Link>
             </Button>
           </div>
@@ -405,11 +415,8 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
       <Dialog open={createOrgOpen} onOpenChange={setCreateOrgOpen}>
         <DialogContent>
           <DialogHeader>
-            <DialogTitle>Create New Organization</DialogTitle>
-            <DialogDescription>
-              Each organization receives a strictly isolated multi-tenant workspace with its own
-              RBAC members, social accounts, API keys, and tamper-evident audit log.
-            </DialogDescription>
+            <DialogTitle>{t('shell.createOrgDialogTitle')}</DialogTitle>
+            <DialogDescription>{t('shell.createOrgDialogDesc')}</DialogDescription>
           </DialogHeader>
           <form
             onSubmit={(e) => {
@@ -421,10 +428,10 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
             className="space-y-4"
           >
             <div className="space-y-1.5">
-              <Label htmlFor="new-org-name">Organization Name</Label>
+              <Label htmlFor="new-org-name">{t('auth.orgName')}</Label>
               <Input
                 id="new-org-name"
-                placeholder="e.g., Meridian Security Labs"
+                placeholder={t('shell.orgNamePlaceholder')}
                 value={newOrgName}
                 onChange={(e) => setNewOrgName(e.target.value)}
                 required
@@ -434,10 +441,10 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
             </div>
             <DialogFooter>
               <Button type="button" variant="outline" onClick={() => setCreateOrgOpen(false)}>
-                Cancel
+                {t('common.cancel')}
               </Button>
               <Button type="submit" disabled={createOrgMutation.isPending}>
-                {createOrgMutation.isPending ? 'Creating...' : 'Create Workspace'}
+                {createOrgMutation.isPending ? t('common.creating') : t('auth.createWorkspaceBtn')}
               </Button>
             </DialogFooter>
           </form>

@@ -53,7 +53,7 @@ export function PreferencesControls({ className }: { className?: string }) {
         type="button"
         onClick={toggleTheme}
         aria-label={t('shell.themeToggle')}
-        title={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
+        title={theme === 'dark' ? t('common.switchToLight') : t('common.switchToDark')}
         className="inline-flex h-8 w-8 items-center justify-center rounded-md border border-[#DCD8CF] bg-white text-[#4B4944] shadow-card transition-colors hover:bg-[#F5F4F0] hover:text-[#141413] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0F5C4D] dark:border-[#2D302E] dark:bg-[#171817] dark:text-[#C8C6BE]"
       >
         {theme === 'dark' ? <Sun className="h-3.5 w-3.5" /> : <Moon className="h-3.5 w-3.5" />}

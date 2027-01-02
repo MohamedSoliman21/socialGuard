@@ -79,7 +79,7 @@ export function CommandPalette({
     >
       <DialogContent className="p-0 overflow-hidden max-w-lg gap-0">
         <DialogHeader className="sr-only">
-          <DialogTitle>Command Palette</DialogTitle>
+          <DialogTitle>{t('shell.commandTitle')}</DialogTitle>
         </DialogHeader>
         <div className="flex items-center border-b border-[#E5E2DC] px-3.5">
           <Search className="h-4 w-4 text-[#716E67] shrink-0" />
@@ -96,7 +96,7 @@ export function CommandPalette({
         </div>
         <div className="max-h-72 overflow-y-auto p-1.5">
           {filtered.length === 0 ? (
-            <p className="py-8 text-center text-xs text-[#716E67]">No matching commands.</p>
+            <p className="py-8 text-center text-xs text-[#716E67]">{t('shell.commandEmpty')}</p>
           ) : (
             filtered.map((item) => {
               const Icon = item.icon;

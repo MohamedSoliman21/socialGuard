@@ -46,7 +46,7 @@ export default function SocialAccountsPage() {
   const { session, can } = useSession();
   const queryClient = useQueryClient();
   const { toast } = useToast();
-  const { t } = usePreferences();
+  const { t, tEnum } = usePreferences();
   const [connectOpen, setConnectOpen] = useState(false);
 
   const { data, isLoading, isError, error, refetch } = useQuery<{ accounts: SocialAccountDTO[] }>({
@@ -73,13 +73,13 @@ export default function SocialAccountsPage() {
       form.reset();
       queryClient.invalidateQueries({ queryKey: ['social-accounts'] });
       toast({
-        title: 'Social account connected',
-        description: 'Simulated OAuth tokens encrypted at rest via AES-256-GCM.',
+        title: t('accounts.toastConnected'),
+        description: t('accounts.toastConnectedDesc'),
         variant: 'success',
       });
     },
     onError: (err: Error) => {
-      toast({ title: 'Connection failed', description: err.message, variant: 'error' });
+      toast({ title: t('accounts.toastConnectFail'), description: err.message, variant: 'error' });
     },
   });
 
@@ -93,10 +93,10 @@ export default function SocialAccountsPage() {
     }) => apiFetch(`/api/v1/social-accounts/${id}`, { method: 'PATCH', json: payload }),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['social-accounts'] });
-      toast({ title: 'Account updated', variant: 'success' });
+      toast({ title: t('accounts.toastUpdated'), variant: 'success' });
     },
     onError: (err: Error) => {
-      toast({ title: 'Update failed', description: err.message, variant: 'error' });
+      toast({ title: t('accounts.toastUpdateFail'), description: err.message, variant: 'error' });
     },
   });
 
@@ -104,10 +104,14 @@ export default function SocialAccountsPage() {
     mutationFn: (id: string) => apiFetch(`/api/v1/social-accounts/${id}`, { method: 'DELETE' }),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['social-accounts'] });
-      toast({ title: 'Social account disconnected', variant: 'default' });
+      toast({ title: t('accounts.toastDisconnected'), variant: 'default' });
     },
     onError: (err: Error) => {
-      toast({ title: 'Disconnect failed', description: err.message, variant: 'error' });
+      toast({
+        title: t('accounts.toastDisconnectFail'),
+        description: err.message,
+        variant: 'error',
+      });
     },
   });
 
@@ -134,7 +138,7 @@ export default function SocialAccountsPage() {
       {isLoading && <LoadingCards count={3} />}
       {isError && (
         <ErrorBanner
-          message={error instanceof Error ? error.message : 'Failed to load accounts'}
+          message={error instanceof Error ? error.message : t('accounts.loadError')}
           onRetry={() => refetch()}
         />
       )}
@@ -142,11 +146,11 @@ export default function SocialAccountsPage() {
       {data && data.accounts.length === 0 && (
         <EmptyState
           icon={<Share2 className="h-5 w-5" />}
-          title="No connected social accounts"
-          description="Connect a simulated X, LinkedIn, Instagram, YouTube, or Threads channel to start scheduling posts."
+          title={t('accounts.emptyTitle')}
+          description={t('accounts.emptyDesc')}
           action={
             can('accounts:write') && (
-              <Button onClick={() => setConnectOpen(true)}>Connect First Account</Button>
+              <Button onClick={() => setConnectOpen(true)}>{t('accounts.connectFirst')}</Button>
             )
           }
         />
@@ -171,7 +175,7 @@ export default function SocialAccountsPage() {
                       }
                       className="font-mono text-[10px]"
                     >
-                      {acc.status}
+                      {tEnum('statuses', acc.status)}
                     </Badge>
                   </div>
                   <CardTitle className="mt-2.5">{acc.displayName}</CardTitle>
@@ -183,7 +187,7 @@ export default function SocialAccountsPage() {
                   <div className="grid grid-cols-2 gap-px rounded-md bg-[#E5E2DC] border border-[#E5E2DC] overflow-hidden text-xs">
                     <div className="bg-[#FAF9F6] p-3">
                       <p className="font-mono text-[10px] uppercase tracking-[0.05em] text-[#716E67]">
-                        Followers
+                        {t('accounts.followers')}
                       </p>
                       <p className="font-semibold text-sm text-[#141413] mt-0.5 tabular-nums">
                         {formatNumber(acc.followerCount)}
@@ -191,7 +195,7 @@ export default function SocialAccountsPage() {
                     </div>
                     <div className="bg-[#FAF9F6] p-3">
                       <p className="font-mono text-[10px] uppercase tracking-[0.05em] text-[#716E67]">
-                        Token Expires
+                        {t('accounts.tokenExpires')}
                       </p>
                       <p className="font-semibold text-sm text-[#141413] mt-0.5 tabular-nums">
                         {formatDate(acc.tokenExpiresAt)}
@@ -202,7 +206,7 @@ export default function SocialAccountsPage() {
                   <div>
                     <p className="text-[11px] font-medium text-[#57554F] mb-1.5 flex items-center gap-1.5">
                       <Lock className="h-3 w-3 text-[#0F5C4D]" />
-                      AES-256-GCM Encrypted OAuth Scopes
+                      {t('accounts.encryptedScopes')}
                     </p>
                     <div className="flex flex-wrap gap-1">
                       {acc.oauthScopes.map((scope) => (
@@ -225,10 +229,10 @@ export default function SocialAccountsPage() {
                               payload: { refreshToken: true },
                             })
                           }
-                          title="Rotate simulated OAuth token"
+                          title={t('accounts.rotateTitle')}
                         >
                           <RefreshCw className="h-3.5 w-3.5" />
-                          Rotate
+                          {t('common.rotate')}
                         </Button>
                         <Button
                           variant="outline"
@@ -244,11 +248,11 @@ export default function SocialAccountsPage() {
                         >
                           {acc.status === 'CONNECTED' ? (
                             <>
-                              <PauseCircle className="h-3.5 w-3.5" /> Pause
+                              <PauseCircle className="h-3.5 w-3.5" /> {t('accounts.pause')}
                             </>
                           ) : (
                             <>
-                              <PlayCircle className="h-3.5 w-3.5" /> Resume
+                              <PlayCircle className="h-3.5 w-3.5" /> {t('accounts.resume')}
                             </>
                           )}
                         </Button>
@@ -258,7 +262,7 @@ export default function SocialAccountsPage() {
                         size="icon"
                         className="h-8 w-8 text-[#716E67] hover:text-[#B91C1C]"
                         onClick={() => disconnectMutation.mutate(acc.id)}
-                        aria-label={`Disconnect ${acc.handle}`}
+                        aria-label={t('accounts.disconnectAria', { handle: acc.handle })}
                       >
                         <Trash2 className="h-4 w-4" />
                       </Button>
@@ -275,18 +279,15 @@ export default function SocialAccountsPage() {
       <Dialog open={connectOpen} onOpenChange={setConnectOpen}>
         <DialogContent>
           <DialogHeader>
-            <DialogTitle>Connect Simulated Social Account</DialogTitle>
-            <DialogDescription>
-              Authorizes a simulated OAuth 2.0 channel inside your organization and encrypts its
-              access/refresh tokens with AES-256-GCM.
-            </DialogDescription>
+            <DialogTitle>{t('accounts.dialogTitle')}</DialogTitle>
+            <DialogDescription>{t('accounts.dialogDesc')}</DialogDescription>
           </DialogHeader>
           <form
             onSubmit={form.handleSubmit((vals) => connectMutation.mutate(vals))}
             className="space-y-4"
           >
             <div className="space-y-1.5">
-              <Label htmlFor="platform">Platform</Label>
+              <Label htmlFor="platform">{t('common.platform')}</Label>
               <SelectNative
                 id="platform"
                 value={form.watch('platform')}
@@ -302,10 +303,10 @@ export default function SocialAccountsPage() {
               </SelectNative>
             </div>
             <div className="space-y-1.5">
-              <Label htmlFor="displayName">Account Display Name</Label>
+              <Label htmlFor="displayName">{t('accounts.displayNameLabel')}</Label>
               <Input
                 id="displayName"
-                placeholder="Acme Cloud Engineering"
+                placeholder={t('accounts.displayNamePlaceholder')}
                 {...form.register('displayName')}
               />
               {form.formState.errors.displayName && (
@@ -315,27 +316,28 @@ export default function SocialAccountsPage() {
               )}
             </div>
             <div className="space-y-1.5">
-              <Label htmlFor="handle">Handle</Label>
-              <Input id="handle" placeholder="@acmecloud_eng" {...form.register('handle')} />
+              <Label htmlFor="handle">{t('accounts.handleLabel')}</Label>
+              <Input
+                id="handle"
+                placeholder={t('accounts.handlePlaceholder')}
+                {...form.register('handle')}
+              />
               {form.formState.errors.handle && (
                 <p className="text-xs text-[#B91C1C]">{form.formState.errors.handle.message}</p>
               )}
             </div>
             <div className="rounded-md bg-[#ECF8F2] border border-[#BCE5D1] p-3 text-xs text-[#126645] flex items-start gap-2">
               <CheckCircle2 className="h-4 w-4 shrink-0 mt-0.5 text-[#0F5C4D]" />
-              <span>
-                Least-privilege simulated OAuth consent: grants{' '}
-                <code className="font-mono">read</code>, <code className="font-mono">write</code>,
-                and <code className="font-mono">analytics</code> scopes bound exclusively to this
-                organization.
-              </span>
+              <span>{t('accounts.consentNote')}</span>
             </div>
             <DialogFooter>
               <Button type="button" variant="outline" onClick={() => setConnectOpen(false)}>
-                Cancel
+                {t('common.cancel')}
               </Button>
               <Button type="submit" disabled={connectMutation.isPending}>
-                {connectMutation.isPending ? 'Connecting...' : 'Authorize & Connect'}
+                {connectMutation.isPending
+                  ? t('common.connecting')
+                  : t('accounts.authorizeConnect')}
               </Button>
             </DialogFooter>
           </form>

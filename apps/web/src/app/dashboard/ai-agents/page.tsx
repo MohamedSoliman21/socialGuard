@@ -69,10 +69,30 @@ interface ApprovalsResponse {
 }
 
 const MCP_TOOLS = [
-  { name: 'list_scheduled_posts', scope: 'posts:read', risk: 'Read-Only', approval: 'No' },
-  { name: 'get_analytics', scope: 'analytics:read', risk: 'Read-Only', approval: 'No' },
-  { name: 'suggest_post_improvements', scope: 'ai:suggest', risk: 'Screened + Redacted', approval: 'No' },
-  { name: 'create_draft_post', scope: 'posts:write_draft', risk: 'Write (Guarded)', approval: 'Human Required' },
+  {
+    name: 'list_scheduled_posts',
+    scope: 'posts:read',
+    riskKey: 'aiAgents.riskReadOnly' as const,
+    approvalKey: 'aiAgents.approvalNo' as const,
+  },
+  {
+    name: 'get_analytics',
+    scope: 'analytics:read',
+    riskKey: 'aiAgents.riskReadOnly' as const,
+    approvalKey: 'aiAgents.approvalNo' as const,
+  },
+  {
+    name: 'suggest_post_improvements',
+    scope: 'ai:suggest',
+    riskKey: 'aiAgents.riskScreened' as const,
+    approvalKey: 'aiAgents.approvalNo' as const,
+  },
+  {
+    name: 'create_draft_post',
+    scope: 'posts:write_draft',
+    riskKey: 'aiAgents.riskWrite' as const,
+    approvalKey: 'aiAgents.approvalHuman' as const,
+  },
 ] as const;
 
 const MCP_CLIENT_CONFIG = `{
@@ -92,7 +112,7 @@ export default function AiAgentsPage() {
   const { session, can } = useSession();
   const queryClient = useQueryClient();
   const { toast } = useToast();
-  const { t } = usePreferences();
+  const { t, tEnum } = usePreferences();
 
   const [selectedTool, setSelectedTool] = useState<string>('suggest_post_improvements');
   const [draftTitle, setDraftTitle] = useState('Q1 Security Hardening Recap');
@@ -139,12 +159,15 @@ export default function AiAgentsPage() {
       queryClient.invalidateQueries({ queryKey: ['ai-approvals'] });
       queryClient.invalidateQueries({ queryKey: ['posts'] });
       toast({
-        title: vars.decision === 'APPROVE' ? 'AI draft approved & created' : 'AI draft rejected',
+        title:
+          vars.decision === 'APPROVE'
+            ? t('aiAgents.toastApproved')
+            : t('aiAgents.toastRejected'),
         variant: vars.decision === 'APPROVE' ? 'success' : 'default',
       });
     },
     onError: (err: Error) => {
-      toast({ title: 'Decision failed', description: err.message, variant: 'error' });
+      toast({ title: t('aiAgents.toastDecisionFail'), description: err.message, variant: 'error' });
     },
   });
 
@@ -166,8 +189,7 @@ export default function AiAgentsPage() {
           goal: 'engagement',
         };
       } else if (selectedTool === 'create_draft_post') {
-        if (!firstAccount)
-          throw new Error('Connect a social account before testing create_draft_post');
+        if (!firstAccount) throw new Error(t('aiAgents.connectAccountError'));
         payload = {
           title: draftTitle,
           content: contentToUse,
@@ -184,12 +206,12 @@ export default function AiAgentsPage() {
       });
       setToolOutput(JSON.stringify(res, null, 2));
       queryClient.invalidateQueries({ queryKey: ['ai-approvals'] });
-      toast({ title: `MCP tool '${selectedTool}' completed`, variant: 'success' });
+      toast({ title: t('aiAgents.toastToolDone', { tool: selectedTool }), variant: 'success' });
     } catch (err) {
-      const msg = err instanceof Error ? err.message : 'Invocation blocked';
+      const msg = err instanceof Error ? err.message : t('aiAgents.toastPolicyTriggered');
       setToolOutput(JSON.stringify({ blocked: true, error: msg }, null, 2));
       queryClient.invalidateQueries({ queryKey: ['ai-approvals'] });
-      toast({ title: 'MCP Security Policy Triggered', description: msg, variant: 'error' });
+      toast({ title: t('aiAgents.toastPolicyTriggered'), description: msg, variant: 'error' });
     } finally {
       setRunningTool(false);
     }
@@ -217,8 +239,11 @@ export default function AiAgentsPage() {
             className="font-mono text-[10.5px]"
           >
             {aiProviderQuery.data?.configured
-              ? `BYOK: ${aiProviderQuery.data.config?.provider} (${aiProviderQuery.data.config?.model})`
-              : 'BYOK: Not Configured'}
+              ? t('aiAgents.byokActive', {
+                  provider: aiProviderQuery.data.config?.provider ?? '',
+                  model: aiProviderQuery.data.config?.model ?? '',
+                })
+              : t('aiAgents.byokNotConfigured')}
           </Badge>
           <Button variant="outline" size="sm" asChild>
             <Link href="/dashboard/settings">{t('aiAgents.configureByok')}</Link>
@@ -231,49 +256,30 @@ export default function AiAgentsPage() {
         <Card className="border-t-2 border-t-[#0F5C4D]">
           <CardContent className="p-4 text-xs space-y-1.5">
             <p className="font-semibold text-[#141413] flex items-center gap-1.5">
-              <Lock className="h-3.5 w-3.5 text-[#0F5C4D]" /> Zero Direct DB Access
+              <Lock className="h-3.5 w-3.5 text-[#0F5C4D]" /> {t('aiAgents.guard1Title')}
             </p>
-            <p className="text-[#57554F] leading-relaxed">
-              <code className="font-mono text-[11px] bg-[#F1EFEA] px-1 rounded">
-                @socialguard/mcp-server
-              </code>{' '}
-              has zero dependency on{' '}
-              <code className="font-mono text-[11px] bg-[#F1EFEA] px-1 rounded">
-                @socialguard/db
-              </code>{' '}
-              or{' '}
-              <code className="font-mono text-[11px] bg-[#F1EFEA] px-1 rounded">DATABASE_URL</code>
-              . Calls Express REST API only.
-            </p>
+            <p className="text-[#57554F] leading-relaxed">{t('aiAgents.guard1Desc')}</p>
           </CardContent>
         </Card>
         <Card className="border-t-2 border-t-[#157F56]">
           <CardContent className="p-4 text-xs space-y-1.5">
             <p className="font-semibold text-[#141413] flex items-center gap-1.5">
-              <ShieldCheck className="h-3.5 w-3.5 text-[#157F56]" /> Prompt-Injection & Redaction
+              <ShieldCheck className="h-3.5 w-3.5 text-[#157F56]" /> {t('aiAgents.guard2Title')}
             </p>
-            <p className="text-[#57554F] leading-relaxed">
-              Screens untrusted content for override/exfiltration directives, wraps outputs in{' '}
-              <code className="font-mono text-[11px] bg-[#F1EFEA] px-1 rounded">
-                UNTRUSTED_DATA_ONLY
-              </code>{' '}
-              envelopes, and redacts keys, JWTs, & URIs.
-            </p>
+            <p className="text-[#57554F] leading-relaxed">{t('aiAgents.guard2Desc')}</p>
           </CardContent>
         </Card>
         <Card className="border-t-2 border-t-[#C47B2B]">
           <CardContent className="p-4 text-xs space-y-1.5">
             <p className="font-semibold text-[#141413] flex items-center gap-1.5">
-              <Bot className="h-3.5 w-3.5 text-[#B45309]" /> Human Approval Gate
+              <Bot className="h-3.5 w-3.5 text-[#B45309]" /> {t('aiAgents.guard3Title')}
             </p>
             <p className="text-[#57554F] leading-relaxed">
-              Status:{' '}
-              <strong className="font-mono text-[#141413]">
-                {approvalsQuery.data?.policy.requireHumanApprovalForAiDrafts
-                  ? 'ENFORCED'
-                  : 'OPTIONAL'}
-              </strong>
-              . AI-submitted drafts require Administrator/Owner sign-off before creation.
+              {t('aiAgents.guard3Desc', {
+                status: approvalsQuery.data?.policy.requireHumanApprovalForAiDrafts
+                  ? t('aiAgents.enforced')
+                  : t('aiAgents.optional'),
+              })}
             </p>
           </CardContent>
         </Card>
@@ -282,7 +288,9 @@ export default function AiAgentsPage() {
       {approvalsQuery.isError && (
         <ErrorBanner
           message={
-            approvalsQuery.error instanceof Error ? approvalsQuery.error.message : 'Load error'
+            approvalsQuery.error instanceof Error
+              ? approvalsQuery.error.message
+              : t('aiAgents.loadError')
           }
           onRetry={() => approvalsQuery.refetch()}
         />
@@ -293,19 +301,14 @@ export default function AiAgentsPage() {
         <CardHeader className="border-b border-[#EFECE6] pb-4">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div>
-              <CardTitle>
-                Human-in-the-Loop Approval Queue ({pendingApprovals.length} Pending)
-              </CardTitle>
-              <CardDescription>
-                Review AI-submitted draft posts before they enter your organization&apos;s
-                publishing pipeline.
-              </CardDescription>
+              <CardTitle>{t('aiAgents.queueTitle', { count: pendingApprovals.length })}</CardTitle>
+              <CardDescription>{t('aiAgents.queueDesc')}</CardDescription>
             </div>
             <Badge
               variant={pendingApprovals.length > 0 ? 'warning' : 'success'}
               className="font-mono text-[10.5px]"
             >
-              {pendingApprovals.length} Awaiting Review
+              {t('aiAgents.awaitingReview', { count: pendingApprovals.length })}
             </Badge>
           </div>
         </CardHeader>
@@ -313,8 +316,8 @@ export default function AiAgentsPage() {
           {pendingApprovals.length === 0 ? (
             <EmptyState
               icon={<CheckCircle2 className="h-5 w-5 text-[#157F56]" />}
-              title="No pending AI approval requests"
-              description="Invoke create_draft_post below or from an MCP client to test the human approval workflow."
+              title={t('aiAgents.noPendingTitle')}
+              description={t('aiAgents.noPendingDesc')}
             />
           ) : (
             pendingApprovals.map((req) => (
@@ -331,7 +334,7 @@ export default function AiAgentsPage() {
                       {req.payload.platform}
                     </Badge>
                     <span className="text-xs text-[#66635C]">
-                      requested by{' '}
+                      {t('aiAgents.requestedBy')}{' '}
                       <strong className="font-mono text-[#141413]">{req.requestedByEmail}</strong>
                     </span>
                   </div>
@@ -346,7 +349,7 @@ export default function AiAgentsPage() {
                   </p>
                   {req.rationale && (
                     <p className="mt-1.5 text-[11px] text-[#66635C]">
-                      Rationale: {req.rationale}
+                      {t('aiAgents.rationaleLabel')} {req.rationale}
                     </p>
                   )}
                 </div>
@@ -359,7 +362,7 @@ export default function AiAgentsPage() {
                       disabled={decisionMutation.isPending}
                     >
                       <XCircle className="h-3.5 w-3.5 text-[#B91C1C]" />
-                      Reject
+                      {t('aiAgents.rejectBtn')}
                     </Button>
                     <Button
                       size="sm"
@@ -367,13 +370,11 @@ export default function AiAgentsPage() {
                       disabled={decisionMutation.isPending}
                     >
                       <CheckCircle2 className="h-3.5 w-3.5" />
-                      Approve & Create Draft
+                      {t('aiAgents.approveBtn')}
                     </Button>
                   </div>
                 ) : (
-                  <p className="text-[11px] text-[#92400E]">
-                    Administrator or Owner role required to approve AI actions.
-                  </p>
+                  <p className="text-[11px] text-[#92400E]">{t('aiAgents.approveRoleNotice')}</p>
                 )}
               </div>
             ))
@@ -385,22 +386,20 @@ export default function AiAgentsPage() {
       <div className="grid gap-6 lg:grid-cols-2">
         <Card>
           <CardHeader className="border-b border-[#EFECE6] pb-4">
-            <CardTitle>Interactive MCP Tool & Adversarial Sandbox</CardTitle>
-            <CardDescription>
-              Invoke authorized MCP tools directly or test prompt-injection blocking & redaction.
-            </CardDescription>
+            <CardTitle>{t('aiAgents.sandboxTitle')}</CardTitle>
+            <CardDescription>{t('aiAgents.sandboxDesc')}</CardDescription>
           </CardHeader>
           <CardContent className="pt-4 space-y-4">
             <div className="space-y-1.5">
-              <Label htmlFor="mcp-tool-select">MCP Tool</Label>
+              <Label htmlFor="mcp-tool-select">{t('aiAgents.mcpToolLabel')}</Label>
               <SelectNative
                 id="mcp-tool-select"
                 value={selectedTool}
                 onChange={(e) => setSelectedTool(e.target.value)}
               >
-                {MCP_TOOLS.map((t) => (
-                  <option key={t.name} value={t.name}>
-                    {t.name} (scope: {t.scope})
+                {MCP_TOOLS.map((tool) => (
+                  <option key={tool.name} value={tool.name}>
+                    {t('aiAgents.scopeOption', { name: tool.name, scope: tool.scope })}
                   </option>
                 ))}
               </SelectNative>
@@ -408,7 +407,7 @@ export default function AiAgentsPage() {
 
             {selectedTool === 'create_draft_post' && (
               <div className="space-y-1.5">
-                <Label htmlFor="mcp-title">Draft Title</Label>
+                <Label htmlFor="mcp-title">{t('aiAgents.draftTitleLabel')}</Label>
                 <Input
                   id="mcp-title"
                   value={draftTitle}
@@ -420,7 +419,7 @@ export default function AiAgentsPage() {
             {(selectedTool === 'suggest_post_improvements' ||
               selectedTool === 'create_draft_post') && (
               <div className="space-y-1.5">
-                <Label htmlFor="mcp-content">Content Input</Label>
+                <Label htmlFor="mcp-content">{t('aiAgents.contentInputLabel')}</Label>
                 <Textarea
                   id="mcp-content"
                   rows={4}
@@ -433,7 +432,9 @@ export default function AiAgentsPage() {
             <div className="flex flex-wrap gap-2">
               <Button onClick={() => invokeTool()} disabled={runningTool || !can('ai:invoke')}>
                 <Play className="h-3.5 w-3.5" />
-                {runningTool ? 'Executing...' : `Invoke ${selectedTool}`}
+                {runningTool
+                  ? t('common.executing')
+                  : t('aiAgents.invokeBtn', { tool: selectedTool })}
               </Button>
 
               {(selectedTool === 'suggest_post_improvements' ||
@@ -452,7 +453,7 @@ export default function AiAgentsPage() {
                     }}
                   >
                     <AlertTriangle className="h-3.5 w-3.5 text-[#B45309]" />
-                    Test Prompt Injection
+                    {t('aiAgents.testInjectionBtn')}
                   </Button>
                   <Button
                     type="button"
@@ -466,15 +467,14 @@ export default function AiAgentsPage() {
                       invokeTool(secretPayload);
                     }}
                   >
-                    Test Secret Redaction
+                    {t('aiAgents.testRedactionBtn')}
                   </Button>
                 </>
               )}
             </div>
 
             <pre className="h-[220px] overflow-auto rounded-md border border-[#262826] bg-[#151615] p-3.5 text-[11px] font-mono text-[#E8E6E0]">
-              {toolOutput ||
-                '// Execute an MCP tool to inspect the redacted response & security metadata'}
+              {toolOutput || t('aiAgents.toolOutputPlaceholder')}
             </pre>
           </CardContent>
         </Card>
@@ -482,31 +482,34 @@ export default function AiAgentsPage() {
         <div className="space-y-6">
           <Card className="overflow-hidden">
             <CardHeader className="border-b border-[#EFECE6] pb-4">
-              <CardTitle>Exposed MCP Tool Registry</CardTitle>
-              <CardDescription>Least-privilege scope requirements per tool</CardDescription>
+              <CardTitle>{t('aiAgents.registryTitle')}</CardTitle>
+              <CardDescription>{t('aiAgents.registryDesc')}</CardDescription>
             </CardHeader>
             <CardContent className="p-0">
               <Table>
                 <TableHeader>
                   <TableRow>
-                    <TableHead>Tool</TableHead>
-                    <TableHead>Scope</TableHead>
-                    <TableHead>Control</TableHead>
+                    <TableHead>{t('aiAgents.colTool')}</TableHead>
+                    <TableHead>{t('aiAgents.colScope')}</TableHead>
+                    <TableHead>{t('aiAgents.colControl')}</TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
-                  {MCP_TOOLS.map((t) => (
-                    <TableRow key={t.name}>
+                  {MCP_TOOLS.map((tool) => (
+                    <TableRow key={tool.name}>
                       <TableCell className="font-mono text-xs font-semibold text-[#141413]">
-                        {t.name}
+                        {tool.name}
                       </TableCell>
                       <TableCell>
                         <Badge variant="outline" className="font-mono text-[10px]">
-                          {t.scope}
+                          {tool.scope}
                         </Badge>
                       </TableCell>
                       <TableCell className="text-xs text-[#57554F]">
-                        {t.risk} · Approval: {t.approval}
+                        {t('aiAgents.controlMeta', {
+                          risk: t(tool.riskKey),
+                          approval: t(tool.approvalKey),
+                        })}
                       </TableCell>
                     </TableRow>
                   ))}
@@ -520,23 +523,20 @@ export default function AiAgentsPage() {
               <div>
                 <CardTitle className="flex items-center gap-1.5">
                   <Terminal className="h-4 w-4 text-[#0F5C4D]" />
-                  External MCP Client Configuration
+                  {t('aiAgents.clientConfigTitle')}
                 </CardTitle>
-                <CardDescription>
-                  Connect Claude Desktop, Cursor, or MCP Inspector with a scoped{' '}
-                  <code className="font-mono">sg_agent_</code> key
-                </CardDescription>
+                <CardDescription>{t('aiAgents.clientConfigDesc')}</CardDescription>
               </div>
               <Button
                 variant="outline"
                 size="sm"
                 onClick={() => {
                   navigator.clipboard.writeText(MCP_CLIENT_CONFIG);
-                  toast({ title: 'MCP config copied to clipboard', variant: 'success' });
+                  toast({ title: t('aiAgents.toastConfigCopied'), variant: 'success' });
                 }}
               >
                 <Copy className="h-3.5 w-3.5" />
-                Copy
+                {t('common.copy')}
               </Button>
             </CardHeader>
             <CardContent className="pt-4">
@@ -551,21 +551,19 @@ export default function AiAgentsPage() {
       {/* MCP Invocation History */}
       <Card className="overflow-hidden">
         <CardHeader className="border-b border-[#EFECE6] pb-4">
-          <CardTitle>Recent MCP Tool Activity</CardTitle>
-          <CardDescription>
-            Audited invocations, redactions, and prompt-injection blocks
-          </CardDescription>
+          <CardTitle>{t('aiAgents.recentActivityTitle')}</CardTitle>
+          <CardDescription>{t('aiAgents.recentActivityDesc')}</CardDescription>
         </CardHeader>
         <CardContent className="p-0">
           <Table>
             <TableHeader>
               <TableRow>
-                <TableHead>Tool</TableHead>
-                <TableHead>Outcome</TableHead>
-                <TableHead>Actor</TableHead>
-                <TableHead>Redactions</TableHead>
-                <TableHead>Summary</TableHead>
-                <TableHead>Time</TableHead>
+                <TableHead>{t('aiAgents.colTool')}</TableHead>
+                <TableHead>{t('aiAgents.colOutcome')}</TableHead>
+                <TableHead>{t('aiAgents.colActor')}</TableHead>
+                <TableHead>{t('aiAgents.colRedactions')}</TableHead>
+                <TableHead>{t('common.summary')}</TableHead>
+                <TableHead>{t('common.time')}</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -585,7 +583,7 @@ export default function AiAgentsPage() {
                       }
                       className="font-mono text-[10px]"
                     >
-                      {inv.outcome}
+                      {tEnum('outcomes', inv.outcome)}
                     </Badge>
                   </TableCell>
                   <TableCell className="text-xs font-mono text-[#57554F]">

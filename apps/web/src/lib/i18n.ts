@@ -12,6 +12,7 @@ type NestedKeyOf<T> = {
 
 export type Messages = typeof en;
 export type TranslationKey = NestedKeyOf<Messages>;
+export type TranslationParams = Record<string, string | number>;
 
 export const LOCALES: Array<{
   code: Locale;
@@ -43,8 +44,28 @@ function resolvePath(obj: unknown, path: string): string | undefined {
   return typeof current === 'string' ? current : undefined;
 }
 
-export function translate(locale: Locale, key: TranslationKey): string {
-  return resolvePath(DICTIONARIES[locale], key) ?? resolvePath(en, key) ?? key;
+export function translate(
+  locale: Locale,
+  key: TranslationKey,
+  params?: TranslationParams
+): string {
+  const template = resolvePath(DICTIONARIES[locale], key) ?? resolvePath(en, key) ?? key;
+  if (!params) return template;
+  return template.replace(/\{\{(\w+)\}\}/g, (_, k: string) =>
+    params[k] !== undefined ? String(params[k]) : `{{${k}}}`
+  );
+}
+
+export type EnumCategory = 'roles' | 'statuses' | 'outcomes' | 'severities' | 'authMethods' | 'scopes';
+
+export function translateEnum(
+  locale: Locale,
+  category: EnumCategory,
+  value: string,
+  fallback?: string
+): string {
+  const path = `common.${category}.${value}`;
+  return resolvePath(DICTIONARIES[locale], path) ?? resolvePath(en, path) ?? fallback ?? value;
 }
 
 export function getLocaleDir(locale: Locale): 'ltr' | 'rtl' {

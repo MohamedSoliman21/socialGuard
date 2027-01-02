@@ -55,7 +55,7 @@ export default function PostsPage() {
   const { session, can } = useSession();
   const queryClient = useQueryClient();
   const { toast } = useToast();
-  const { t } = usePreferences();
+  const { t, tEnum } = usePreferences();
 
   const [search, setSearch] = useState('');
   const [statusFilter, setStatusFilter] = useState('');
@@ -104,7 +104,7 @@ export default function PostsPage() {
   const createMutation = useMutation({
     mutationFn: () => {
       const acc = selectedAccount;
-      if (!acc) throw new Error('Connect a social account first');
+      if (!acc) throw new Error(t('posts.connectAccountFirst'));
       return apiFetch('/api/v1/posts', {
         method: 'POST',
         json: {
@@ -129,10 +129,10 @@ export default function PostsPage() {
       setAiSuggestions(null);
       queryClient.invalidateQueries({ queryKey: ['posts'] });
       queryClient.invalidateQueries({ queryKey: ['overview'] });
-      toast({ title: 'Post saved successfully', variant: 'success' });
+      toast({ title: t('posts.toastSaved'), variant: 'success' });
     },
     onError: (err: Error) => {
-      toast({ title: 'Failed to save post', description: err.message, variant: 'error' });
+      toast({ title: t('posts.toastSaveFail'), description: err.message, variant: 'error' });
     },
   });
 
@@ -141,10 +141,10 @@ export default function PostsPage() {
       apiFetch(`/api/v1/posts/${id}`, { method: 'PATCH', json: { status: 'PUBLISHED' } }),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['posts'] });
-      toast({ title: 'Post published (simulated)', variant: 'success' });
+      toast({ title: t('posts.toastPublished'), variant: 'success' });
     },
     onError: (err: Error) => {
-      toast({ title: 'Publish failed', description: err.message, variant: 'error' });
+      toast({ title: t('posts.toastPublishFail'), description: err.message, variant: 'error' });
     },
   });
 
@@ -152,10 +152,10 @@ export default function PostsPage() {
     mutationFn: (id: string) => apiFetch(`/api/v1/posts/${id}`, { method: 'DELETE' }),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['posts'] });
-      toast({ title: 'Post deleted', variant: 'default' });
+      toast({ title: t('posts.toastDeleted'), variant: 'default' });
     },
     onError: (err: Error) => {
-      toast({ title: 'Delete failed', description: err.message, variant: 'error' });
+      toast({ title: t('posts.toastDeleteFail'), description: err.message, variant: 'error' });
     },
   });
 
@@ -172,16 +172,16 @@ export default function PostsPage() {
     onSuccess: (res) => {
       setAiSuggestions(res.data);
       toast({
-        title: 'AI suggestions generated safely',
+        title: t('posts.toastSuggestionsOk'),
         description:
           res.redactionCount > 0
-            ? `${res.redactionCount} sensitive pattern(s) automatically redacted.`
-            : 'Screened by prompt-injection firewall.',
+            ? t('posts.toastSuggestionsRedacted', { count: res.redactionCount })
+            : t('posts.toastSuggestionsScreened'),
         variant: 'success',
       });
     },
     onError: (err: Error) => {
-      toast({ title: 'AI Safety Firewall', description: err.message, variant: 'error' });
+      toast({ title: t('posts.toastFirewallTitle'), description: err.message, variant: 'error' });
     },
   });
 
@@ -203,13 +203,13 @@ export default function PostsPage() {
       setContent(res.draft.content);
       setTagsStr(res.draft.tags.join(', '));
       toast({
-        title: 'Draft generated from brief',
-        description: `Engine: ${res.engine}`,
+        title: t('posts.toastDraftGenerated'),
+        description: t('posts.toastDraftEngine', { engine: res.engine }),
         variant: 'success',
       });
     },
     onError: (err: Error) => {
-      toast({ title: 'Draft generation blocked', description: err.message, variant: 'error' });
+      toast({ title: t('posts.toastDraftBlocked'), description: err.message, variant: 'error' });
     },
   });
 
@@ -274,9 +274,9 @@ export default function PostsPage() {
       <Card>
         <CardContent className="p-3.5 flex flex-col sm:flex-row gap-2.5">
           <div className="relative flex-1">
-            <Search className="h-4 w-4 text-[#716E67] absolute left-3 top-2.5" />
+            <Search className="h-4 w-4 text-[#716E67] absolute start-3 top-2.5" />
             <Input
-              className="pl-9"
+              className="ps-9"
               placeholder={t('posts.searchPlaceholder')}
               value={search}
               onChange={(e) => {
@@ -292,12 +292,12 @@ export default function PostsPage() {
               setStatusFilter(e.target.value);
               setPage(1);
             }}
-            aria-label="Filter by status"
+            aria-label={t('posts.filterStatusAria')}
           >
             <option value="">{t('posts.allStatuses')}</option>
             {POST_STATUSES.map((s) => (
               <option key={s} value={s}>
-                {s}
+                {tEnum('statuses', s)}
               </option>
             ))}
           </SelectNative>
@@ -308,7 +308,7 @@ export default function PostsPage() {
               setPlatformFilter(e.target.value);
               setPage(1);
             }}
-            aria-label="Filter by platform"
+            aria-label={t('posts.filterPlatformAria')}
           >
             <option value="">{t('posts.allPlatforms')}</option>
             {SOCIAL_PLATFORMS.map((p) => (
@@ -331,7 +331,7 @@ export default function PostsPage() {
       {postsQuery.isError && (
         <ErrorBanner
           message={
-            postsQuery.error instanceof Error ? postsQuery.error.message : 'Error loading posts'
+            postsQuery.error instanceof Error ? postsQuery.error.message : t('posts.loadError')
           }
           onRetry={() => postsQuery.refetch()}
         />
@@ -340,8 +340,8 @@ export default function PostsPage() {
       {postsQuery.data && postsQuery.data.posts.length === 0 && (
         <EmptyState
           icon={<FileText className="h-5 w-5" />}
-          title="No posts match your filters"
-          description="Create a new post or clear your search criteria."
+          title={t('posts.emptyTitle')}
+          description={t('posts.emptyDesc')}
         />
       )}
 
@@ -349,13 +349,11 @@ export default function PostsPage() {
         <Card className="p-5">
           <div className="mb-4 flex items-center justify-between">
             <div>
-              <h2 className="text-sm font-semibold text-[#141413]">Content Calendar</h2>
-              <p className="text-xs text-[#66635C]">
-                Scheduled and published posts grouped by date
-              </p>
+              <h2 className="text-sm font-semibold text-[#141413]">{t('posts.calendarTitle')}</h2>
+              <p className="text-xs text-[#66635C]">{t('posts.calendarDesc')}</p>
             </div>
             <Badge variant="outline" className="font-mono text-[10px]">
-              {postsQuery.data.posts.length} posts
+              {t('posts.postsCount', { count: postsQuery.data.posts.length })}
             </Badge>
           </div>
           <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
@@ -372,7 +370,7 @@ export default function PostsPage() {
                       variant={statusBadgeVariant(post.status)}
                       className="font-mono text-[9.5px]"
                     >
-                      {post.status}
+                      {tEnum('statuses', post.status)}
                     </Badge>
                   </div>
                   <p className="text-[13px] font-semibold text-[#141413] line-clamp-2">
@@ -394,12 +392,12 @@ export default function PostsPage() {
           <Table>
             <TableHeader>
               <TableRow>
-                <TableHead>Post</TableHead>
-                <TableHead>Channel</TableHead>
-                <TableHead>Status</TableHead>
-                <TableHead>Schedule / Published</TableHead>
-                <TableHead>Metrics</TableHead>
-                <TableHead className="text-right">Actions</TableHead>
+                <TableHead>{t('posts.colPost')}</TableHead>
+                <TableHead>{t('posts.colChannel')}</TableHead>
+                <TableHead>{t('common.status')}</TableHead>
+                <TableHead>{t('posts.colSchedule')}</TableHead>
+                <TableHead>{t('posts.colMetrics')}</TableHead>
+                <TableHead className="text-end">{t('common.actions')}</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -431,7 +429,7 @@ export default function PostsPage() {
                         variant={statusBadgeVariant(post.status)}
                         className="font-mono text-[10px]"
                       >
-                        {post.status}
+                        {tEnum('statuses', post.status)}
                       </Badge>
                     </TableCell>
                     <TableCell className="text-xs text-[#57554F] tabular-nums whitespace-nowrap">
@@ -442,10 +440,13 @@ export default function PostsPage() {
                     </TableCell>
                     <TableCell className="text-xs font-mono text-[#57554F] tabular-nums whitespace-nowrap">
                       {post.metrics.impressions > 0
-                        ? `${post.metrics.impressions.toLocaleString()} imp · ${post.metrics.likes} likes`
+                        ? t('posts.metricsSummary', {
+                            impressions: post.metrics.impressions.toLocaleString(),
+                            likes: post.metrics.likes,
+                          })
                         : '—'}
                     </TableCell>
-                    <TableCell className="text-right">
+                    <TableCell className="text-end">
                       <div className="flex justify-end gap-1.5">
                         {can('posts:publish') && post.status !== 'PUBLISHED' && (
                           <Button
@@ -454,7 +455,7 @@ export default function PostsPage() {
                             onClick={() => publishNowMutation.mutate(post.id)}
                           >
                             <Send className="h-3 w-3" />
-                            Publish
+                            {t('common.publish')}
                           </Button>
                         )}
                         {can('posts:delete') && (
@@ -463,7 +464,7 @@ export default function PostsPage() {
                             variant="ghost"
                             className="h-8 w-8 text-[#716E67] hover:text-[#B91C1C]"
                             onClick={() => deleteMutation.mutate(post.id)}
-                            aria-label={`Delete ${post.title}`}
+                            aria-label={t('posts.deleteAria', { title: post.title })}
                           >
                             <Trash2 className="h-3.5 w-3.5" />
                           </Button>
@@ -479,8 +480,11 @@ export default function PostsPage() {
           {postsQuery.data.pagination.totalPages > 1 && (
             <div className="flex items-center justify-between border-t border-[#EFECE6] bg-[#FAF9F6] px-4 py-3 text-xs text-[#57554F] tabular-nums">
               <span>
-                Page {postsQuery.data.pagination.page} of {postsQuery.data.pagination.totalPages} (
-                {postsQuery.data.pagination.total} posts)
+                {t('posts.pagination', {
+                  page: postsQuery.data.pagination.page,
+                  totalPages: postsQuery.data.pagination.totalPages,
+                  total: postsQuery.data.pagination.total,
+                })}
               </span>
               <div className="flex gap-2">
                 <Button
@@ -489,7 +493,7 @@ export default function PostsPage() {
                   disabled={page <= 1}
                   onClick={() => setPage((p) => p - 1)}
                 >
-                  Previous
+                  {t('common.previous')}
                 </Button>
                 <Button
                   size="sm"
@@ -497,7 +501,7 @@ export default function PostsPage() {
                   disabled={page >= postsQuery.data.pagination.totalPages}
                   onClick={() => setPage((p) => p + 1)}
                 >
-                  Next
+                  {t('common.next')}
                 </Button>
               </div>
             </div>
@@ -509,10 +513,8 @@ export default function PostsPage() {
       <Dialog open={composerOpen} onOpenChange={setComposerOpen}>
         <DialogContent className="max-w-2xl">
           <DialogHeader>
-            <DialogTitle>Compose Social Post</DialogTitle>
-            <DialogDescription>
-              Author and schedule content for your connected social channels.
-            </DialogDescription>
+            <DialogTitle>{t('posts.composerTitle')}</DialogTitle>
+            <DialogDescription>{t('posts.composerDesc')}</DialogDescription>
           </DialogHeader>
           <form
             onSubmit={(e) => {
@@ -521,26 +523,9 @@ export default function PostsPage() {
             }}
             className="space-y-4"
           >
-            {content.trim().length > 0 && (
-              <div className="rounded-md border border-[#E5E2DC] bg-[#FAF9F6] p-3.5 space-y-2">
-                <div className="flex items-center justify-between">
-                  <span className="font-mono text-[10px] uppercase tracking-[0.06em] text-[#716E67]">
-                    Live {PLATFORM_META[selectedAccount?.platform ?? 'linkedin']?.label} Preview
-                  </span>
-                  <span className="font-mono text-[11px] text-[#57554F]">
-                    {selectedAccount?.handle ?? '@workspace'}
-                  </span>
-                </div>
-                <p className="text-xs font-semibold text-[#141413]">{title || 'Untitled Post'}</p>
-                <p className="text-xs text-[#3B3A36] whitespace-pre-wrap leading-relaxed">
-                  {content}
-                </p>
-              </div>
-            )}
-
             <div className="grid sm:grid-cols-2 gap-3">
               <div className="space-y-1.5">
-                <Label htmlFor="post-account">Social Account</Label>
+                <Label htmlFor="post-account">{t('posts.socialAccountLabel')}</Label>
                 <SelectNative
                   id="post-account"
                   value={selectedAccount?.id ?? ''}
@@ -554,7 +539,7 @@ export default function PostsPage() {
                 </SelectNative>
               </div>
               <div className="space-y-1.5">
-                <Label htmlFor="post-status">Action</Label>
+                <Label htmlFor="post-status">{t('posts.actionLabel')}</Label>
                 <SelectNative
                   id="post-status"
                   value={status}
@@ -562,20 +547,22 @@ export default function PostsPage() {
                     setStatus(e.target.value as 'DRAFT' | 'SCHEDULED' | 'PUBLISHED')
                   }
                 >
-                  <option value="DRAFT">Save as Draft</option>
-                  <option value="SCHEDULED">Schedule for Later</option>
-                  {can('posts:publish') && <option value="PUBLISHED">Publish Now</option>}
+                  <option value="DRAFT">{t('posts.saveDraftOpt')}</option>
+                  <option value="SCHEDULED">{t('posts.scheduleOpt')}</option>
+                  {can('posts:publish') && (
+                    <option value="PUBLISHED">{t('posts.publishNowOpt')}</option>
+                  )}
                 </SelectNative>
               </div>
             </div>
 
             {can('ai:invoke') && (
               <div className="rounded-md border border-[#E5E2DC] bg-[#FAF9F6] p-3 space-y-2">
-                <Label htmlFor="post-brief">Generate Draft from Brief (BYOK LLM)</Label>
+                <Label htmlFor="post-brief">{t('posts.briefLabel')}</Label>
                 <div className="flex gap-2">
                   <Input
                     id="post-brief"
-                    placeholder="e.g., Announce our new zero-trust OAuth PKCE release for enterprise teams"
+                    placeholder={t('posts.briefPlaceholder')}
                     value={brief}
                     onChange={(e) => setBrief(e.target.value)}
                   />
@@ -587,18 +574,20 @@ export default function PostsPage() {
                     onClick={() => generateDraftMutation.mutate()}
                   >
                     <Cpu className="h-3.5 w-3.5 text-[#0F5C4D]" />
-                    {generateDraftMutation.isPending ? 'Generating...' : 'Generate'}
+                    {generateDraftMutation.isPending
+                      ? t('common.generating')
+                      : t('posts.generateBtn')}
                   </Button>
                 </div>
               </div>
             )}
 
             <div className="space-y-1.5">
-              <Label htmlFor="post-title">Campaign Title</Label>
+              <Label htmlFor="post-title">{t('posts.campaignTitleLabel')}</Label>
               <Input
                 id="post-title"
                 required
-                placeholder="Zero-Trust API Release Announcement"
+                placeholder={t('posts.campaignTitlePlaceholder')}
                 value={title}
                 onChange={(e) => setTitle(e.target.value)}
               />
@@ -606,7 +595,7 @@ export default function PostsPage() {
 
             <div className="space-y-1.5">
               <div className="flex items-center justify-between">
-                <Label htmlFor="post-content">Post Content</Label>
+                <Label htmlFor="post-content">{t('posts.contentLabel')}</Label>
                 <span className="text-[11px] font-mono text-[#716E67] tabular-nums">
                   {content.length} / {charLimit}
                 </span>
@@ -615,7 +604,7 @@ export default function PostsPage() {
                 id="post-content"
                 required
                 rows={4}
-                placeholder="Write your social post..."
+                placeholder={t('posts.contentPlaceholder')}
                 value={content}
                 onChange={(e) => setContent(e.target.value)}
               />
@@ -640,8 +629,8 @@ export default function PostsPage() {
                   >
                     <Cpu className="h-3.5 w-3.5 text-[#0F5C4D]" />
                     {suggestMutation.isPending
-                      ? 'Analyzing safely...'
-                      : 'AI Suggest Improvements (MCP)'}
+                      ? t('posts.analyzingSafely')
+                      : t('posts.aiSuggestBtn')}
                   </Button>
                 </div>
               )}
@@ -651,7 +640,7 @@ export default function PostsPage() {
               <div className="rounded-md border border-[#B8DBD0] bg-[#EAF3F0]/70 p-3.5 space-y-2 text-xs">
                 <div className="flex items-center justify-between gap-2">
                   <span className="font-semibold text-[#0B463B]">
-                    MCP Analysis (Readability: {aiSuggestions.readabilityScore}/100)
+                    {t('posts.mcpAnalysisTitle', { score: aiSuggestions.readabilityScore })}
                   </span>
                   <Button
                     type="button"
@@ -660,10 +649,10 @@ export default function PostsPage() {
                     className="h-7 bg-white"
                     onClick={() => setContent(aiSuggestions.improvedDraft)}
                   >
-                    Apply Suggested Draft
+                    {t('posts.applyDraft')}
                   </Button>
                 </div>
-                <ul className="list-disc pl-4 space-y-1 text-[#1B4A3E]">
+                <ul className="list-disc ps-4 space-y-1 text-[#1B4A3E]">
                   {aiSuggestions.recommendations.map((rec, idx) => (
                     <li key={idx}>{rec}</li>
                   ))}
@@ -675,13 +664,17 @@ export default function PostsPage() {
               <div className="rounded-md border border-[#E5E2DC] bg-[#FAF9F6] p-3.5 space-y-2">
                 <div className="flex items-center justify-between">
                   <span className="font-mono text-[10px] uppercase tracking-[0.06em] text-[#716E67]">
-                    Live {PLATFORM_META[selectedAccount?.platform ?? 'linkedin']?.label} Preview
+                    {t('posts.livePreviewLabel', {
+                      platform: PLATFORM_META[selectedAccount?.platform ?? 'linkedin']?.label ?? '',
+                    })}
                   </span>
                   <span className="font-mono text-[11px] text-[#57554F]">
                     {selectedAccount?.handle ?? '@workspace'}
                   </span>
                 </div>
-                <p className="text-xs font-semibold text-[#141413]">{title || 'Untitled Post'}</p>
+                <p className="text-xs font-semibold text-[#141413]">
+                  {title || t('posts.untitledPost')}
+                </p>
                 <p className="text-xs text-[#3B3A36] whitespace-pre-wrap leading-relaxed">
                   {content}
                 </p>
@@ -691,7 +684,7 @@ export default function PostsPage() {
             <div className="grid sm:grid-cols-2 gap-3">
               {status === 'SCHEDULED' && (
                 <div className="space-y-1.5">
-                  <Label htmlFor="post-schedule">Schedule Time</Label>
+                  <Label htmlFor="post-schedule">{t('posts.scheduleTimeLabel')}</Label>
                   <Input
                     id="post-schedule"
                     type="datetime-local"
@@ -702,7 +695,7 @@ export default function PostsPage() {
                 </div>
               )}
               <div className="space-y-1.5">
-                <Label htmlFor="post-tags">Tags (comma-separated)</Label>
+                <Label htmlFor="post-tags">{t('posts.tagsLabel')}</Label>
                 <Input
                   id="post-tags"
                   value={tagsStr}
@@ -713,10 +706,10 @@ export default function PostsPage() {
 
             <DialogFooter>
               <Button type="button" variant="outline" onClick={() => setComposerOpen(false)}>
-                Cancel
+                {t('common.cancel')}
               </Button>
               <Button type="submit" disabled={createMutation.isPending || !selectedAccount}>
-                {createMutation.isPending ? 'Saving...' : 'Save Post'}
+                {createMutation.isPending ? t('common.saving') : t('posts.savePostBtn')}
               </Button>
             </DialogFooter>
           </form>

@@ -74,7 +74,7 @@ const TOOLTIP_STYLE = {
 
 export default function OverviewPage() {
   const { session, can } = useSession();
-  const { t } = usePreferences();
+  const { t, tEnum } = usePreferences();
   const { data, isLoading, isError, error, refetch } = useQuery<OverviewResponse>({
     queryKey: ['overview', session?.activeOrganization.id],
     queryFn: () => apiFetch<OverviewResponse>('/api/v1/overview'),
@@ -87,7 +87,7 @@ export default function OverviewPage() {
       <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-3 pb-1 border-b border-[#E5E2DC]">
         <div className="pb-3">
           <p className="font-mono text-[10.5px] uppercase tracking-[0.08em] text-[#716E67]">
-            {session?.activeOrganization.name ?? 'Workspace'}
+            {session?.activeOrganization.name ?? t('shell.workspaceFallback')}
           </p>
           <h1 className="text-[24px] sm:text-[26px] font-semibold tracking-[-0.025em] text-[#141413] mt-0.5">
             {t('overview.title')}
@@ -117,7 +117,7 @@ export default function OverviewPage() {
       {isLoading && <LoadingCards count={4} />}
       {isError && (
         <ErrorBanner
-          message={error instanceof Error ? error.message : 'Failed to load overview'}
+          message={error instanceof Error ? error.message : t('overview.loadError')}
           onRetry={() => refetch()}
         />
       )}
@@ -138,7 +138,10 @@ export default function OverviewPage() {
                   {data.kpis.scheduledPosts}
                 </div>
                 <p className="text-xs text-[#66635C] mt-2 tabular-nums">
-                  {data.kpis.publishedPosts} published · {data.kpis.draftPosts} drafts
+                  {t('overview.kpiScheduledSub', {
+                    published: data.kpis.publishedPosts,
+                    drafts: data.kpis.draftPosts,
+                  })}
                 </p>
               </CardContent>
             </Card>
@@ -155,7 +158,10 @@ export default function OverviewPage() {
                   {formatNumber(data.kpis.impressions30d)}
                 </div>
                 <p className="text-xs text-[#126645] font-medium mt-2 tabular-nums">
-                  {data.kpis.engagementRate}% engagement ({formatNumber(data.kpis.engagements30d)})
+                  {t('overview.kpiImpressionsSub', {
+                    rate: data.kpis.engagementRate,
+                    engagements: formatNumber(data.kpis.engagements30d),
+                  })}
                 </p>
               </CardContent>
             </Card>
@@ -172,7 +178,9 @@ export default function OverviewPage() {
                   {data.kpis.connectedAccounts}
                 </div>
                 <p className="text-xs text-[#66635C] mt-2 tabular-nums">
-                  {formatNumber(data.kpis.totalFollowers)} combined followers
+                  {t('overview.kpiChannelsSub', {
+                    followers: formatNumber(data.kpis.totalFollowers),
+                  })}
                 </p>
               </CardContent>
             </Card>
@@ -193,10 +201,12 @@ export default function OverviewPage() {
               <CardContent>
                 <div className="text-[28px] font-semibold tracking-[-0.02em] text-[#141413] tabular-nums leading-none">
                   {data.kpis.openSecurityAlerts}{' '}
-                  <span className="text-sm font-medium text-[#66635C]">alerts</span>
+                  <span className="text-sm font-medium text-[#66635C]">
+                    {t('overview.alertsSuffix')}
+                  </span>
                 </div>
                 <p className="text-xs text-[#66635C] mt-2 tabular-nums">
-                  {data.kpis.pendingAiApprovals} AI approval(s) pending
+                  {t('overview.kpiSecuritySub', { count: data.kpis.pendingAiApprovals })}
                 </p>
               </CardContent>
             </Card>
@@ -208,9 +218,7 @@ export default function OverviewPage() {
               <CardHeader className="flex flex-row items-center justify-between border-b border-[#EFECE6] pb-4">
                 <div>
                   <CardTitle>{t('overview.chartTitle')}</CardTitle>
-                  <CardDescription>
-                    Tenant-isolated impressions and audience interactions
-                  </CardDescription>
+                  <CardDescription>{t('overview.chartDesc')}</CardDescription>
                 </div>
                 <Button variant="ghost" size="sm" asChild>
                   <Link href="/dashboard/analytics">
@@ -221,19 +229,19 @@ export default function OverviewPage() {
               <CardContent className="pt-5">
                 {data.engagementSeries.length === 0 ? (
                   <EmptyState
-                    title="No analytics data yet"
-                    description="Publish posts or run the seed script to populate engagement analytics."
+                    title={t('overview.noAnalyticsTitle')}
+                    description={t('overview.noAnalyticsDesc')}
                   />
                 ) : (
                   <div className="space-y-3">
                     <div className="flex items-center gap-5 text-xs text-[#57554F]">
                       <span className="inline-flex items-center gap-1.5">
                         <span className="h-2 w-2 rounded-full bg-[#0F5C4D]" />
-                        Impressions
+                        {t('overview.impressions')}
                       </span>
                       <span className="inline-flex items-center gap-1.5">
                         <span className="h-2 w-2 rounded-full bg-[#C47B2B]" />
-                        Engagements
+                        {t('overview.engagements')}
                       </span>
                     </div>
                     <div className="h-[250px] w-full">
@@ -269,7 +277,7 @@ export default function OverviewPage() {
                             strokeWidth={2}
                             fill="url(#impGrad)"
                             animationDuration={300}
-                            name="Impressions"
+                            name={t('overview.impressions')}
                           />
                           <Area
                             type="monotone"
@@ -278,7 +286,7 @@ export default function OverviewPage() {
                             strokeWidth={2}
                             fill="transparent"
                             animationDuration={300}
-                            name="Engagements"
+                            name={t('overview.engagements')}
                           />
                         </AreaChart>
                       </ResponsiveContainer>
@@ -292,7 +300,7 @@ export default function OverviewPage() {
               <CardHeader className="flex flex-row items-center justify-between border-b border-[#EFECE6] pb-4">
                 <div>
                   <CardTitle>{t('overview.upcomingTitle')}</CardTitle>
-                  <CardDescription>Next posts in your publishing queue</CardDescription>
+                  <CardDescription>{t('overview.upcomingDesc')}</CardDescription>
                 </div>
                 <Button variant="ghost" size="sm" asChild>
                   <Link href="/dashboard/posts">{t('overview.viewAll')}</Link>
@@ -302,8 +310,8 @@ export default function OverviewPage() {
                 {data.upcomingPosts.length === 0 ? (
                   <div className="p-5">
                     <EmptyState
-                      title="Queue is empty"
-                      description="Schedule a post or approve an AI draft."
+                      title={t('overview.queueEmptyTitle')}
+                      description={t('overview.queueEmptyDesc')}
                     />
                   </div>
                 ) : (
@@ -328,7 +336,7 @@ export default function OverviewPage() {
                             <span className="font-mono">{post.handle}</span>
                             {post.aiGenerated && (
                               <span className="inline-flex items-center gap-1 font-mono text-[10.5px] text-[#0F5C4D] font-medium">
-                                <Bot className="h-3 w-3" /> MCP Draft
+                                <Bot className="h-3 w-3" /> {t('overview.mcpDraft')}
                               </span>
                             )}
                           </div>
@@ -347,14 +355,13 @@ export default function OverviewPage() {
               <CardHeader className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-[#EFECE6] pb-4">
                 <div>
                   <CardTitle>{t('overview.auditTitle')}</CardTitle>
-                  <CardDescription>
-                    Cryptographically hash-chained security events for this tenant
-                  </CardDescription>
+                  <CardDescription>{t('overview.auditDesc')}</CardDescription>
                 </div>
                 <div className="flex flex-wrap gap-2">
                   <Button variant="outline" size="sm" asChild>
                     <Link href="/dashboard/ai-agents">
-                      <Bot className="h-3.5 w-3.5" /> AI Approvals ({data.kpis.pendingAiApprovals})
+                      <Bot className="h-3.5 w-3.5" />{' '}
+                      {t('overview.aiApprovalsBtn', { count: data.kpis.pendingAiApprovals })}
                     </Link>
                   </Button>
                   <Button variant="outline" size="sm" asChild>
@@ -364,7 +371,7 @@ export default function OverviewPage() {
               </CardHeader>
               <CardContent className="p-0">
                 {data.recentAudit.length === 0 ? (
-                  <p className="p-5 text-xs text-[#716E67]">No recent audit logs.</p>
+                  <p className="p-5 text-xs text-[#716E67]">{t('overview.noAuditLogs')}</p>
                 ) : (
                   <div className="divide-y divide-[#EFECE6]">
                     {data.recentAudit.map((item) => (
@@ -383,13 +390,14 @@ export default function OverviewPage() {
                             }
                             className="font-mono text-[10px]"
                           >
-                            {item.outcome}
+                            {tEnum('outcomes', item.outcome)}
                           </Badge>
                           <span className="font-mono font-medium text-[#141413]">
                             {item.action}
                           </span>
                           <span className="text-[#66635C]">
-                            by <span className="font-mono text-[#3B3A36]">{item.actorEmail}</span>
+                            {t('overview.byActor')}{' '}
+                            <span className="font-mono text-[#3B3A36]">{item.actorEmail}</span>
                           </span>
                         </div>
                         <span className="font-mono text-[11px] text-[#716E67] tabular-nums">

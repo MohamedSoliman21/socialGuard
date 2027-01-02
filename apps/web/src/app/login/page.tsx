@@ -8,6 +8,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { loginSchema } from '@socialguard/shared';
 import type { z } from 'zod';
 import { Check, KeyRound, Lock, ShieldCheck, Users } from 'lucide-react';
+import type { TranslationKey } from '@/lib/i18n';
 import { apiFetch } from '@/lib/api-client';
 import { usePreferences, useToast } from '@/components/providers';
 import { SocialGuardLogo } from '@/components/brand-logo';
@@ -19,19 +20,23 @@ import { Badge } from '@/components/ui/badge';
 
 type LoginFormValues = z.infer<typeof loginSchema>;
 
-const DEMO_USERS = [
-  { label: 'Acme Owner', email: 'alice@acmecloud.io', role: 'OWNER', org: 'Acme Cloud' },
-  { label: 'Acme Admin', email: 'bob@acmecloud.io', role: 'ADMIN', org: 'Acme Cloud' },
-  { label: 'Acme Editor', email: 'carol@acmecloud.io', role: 'EDITOR', org: 'Acme Cloud' },
-  { label: 'Acme Viewer', email: 'dave@acmecloud.io', role: 'VIEWER', org: 'Acme Cloud' },
-  { label: 'Helios Owner (Org B)', email: 'eve@heliosfintech.io', role: 'OWNER', org: 'Helios Fintech' },
+const DEMO_USERS: Array<{
+  labelKey: TranslationKey;
+  email: string;
+  role: 'OWNER' | 'ADMIN' | 'EDITOR' | 'VIEWER';
+}> = [
+  { labelKey: 'auth.demoUsers.acmeOwner', email: 'alice@acmecloud.io', role: 'OWNER' },
+  { labelKey: 'auth.demoUsers.acmeAdmin', email: 'bob@acmecloud.io', role: 'ADMIN' },
+  { labelKey: 'auth.demoUsers.acmeEditor', email: 'carol@acmecloud.io', role: 'EDITOR' },
+  { labelKey: 'auth.demoUsers.acmeViewer', email: 'dave@acmecloud.io', role: 'VIEWER' },
+  { labelKey: 'auth.demoUsers.heliosOwner', email: 'eve@heliosfintech.io', role: 'OWNER' },
 ];
 
-const SECURITY_GUARANTEES = [
-  'Scrypt password hashing with constant-time login protection',
-  '5-attempt brute-force lockout & IP anomaly logging',
-  'SHA-256 hashed opaque HttpOnly sessions + double-submit CSRF',
-  'OIDC single sign-on enforcing PKCE (S256) challenge binding',
+const SECURITY_GUARANTEE_KEYS: TranslationKey[] = [
+  'auth.guarantees.g1',
+  'auth.guarantees.g2',
+  'auth.guarantees.g3',
+  'auth.guarantees.g4',
 ];
 
 async function generatePkcePair(): Promise<{ verifier: string; challenge: string }> {
@@ -73,11 +78,11 @@ export default function LoginPage() {
     setServerError(null);
     try {
       await apiFetch('/api/auth/login', { method: 'POST', json: values });
-      toast({ title: 'Signed in securely', variant: 'success' });
+      toast({ title: t('auth.toastSignedIn'), variant: 'success' });
       router.push('/dashboard');
       router.refresh();
     } catch (err) {
-      setServerError(err instanceof Error ? err.message : 'Sign-in failed');
+      setServerError(err instanceof Error ? err.message : t('auth.signInFailed'));
     }
   };
 
@@ -100,14 +105,14 @@ export default function LoginPage() {
         },
       });
       toast({
-        title: 'Authenticated via OIDC + PKCE (S256)',
-        description: `Signed in as ${targetEmail}`,
+        title: t('auth.toastOidcTitle'),
+        description: t('auth.toastOidcDesc', { email: targetEmail }),
         variant: 'success',
       });
       router.push('/dashboard');
       router.refresh();
     } catch (err) {
-      setServerError(err instanceof Error ? err.message : 'OIDC SSO failed');
+      setServerError(err instanceof Error ? err.message : t('auth.oidcFailed'));
     } finally {
       setOidcLoading(false);
     }
@@ -116,7 +121,7 @@ export default function LoginPage() {
   return (
     <div className="min-h-screen grid lg:grid-cols-12 bg-[#F7F6F3]">
       {/* Left Architectural Security Panel */}
-      <aside className="hidden lg:flex lg:col-span-5 flex-col justify-between bg-[#151615] text-[#F5F4F0] p-10 border-r border-[#262826] architectural-grid-dark">
+      <aside className="hidden lg:flex lg:col-span-5 flex-col justify-between bg-[#151615] text-[#F5F4F0] p-10 border-e border-[#262826] architectural-grid-dark">
         <div>
           <Link href="/" className="inline-flex">
             <SocialGuardLogo variant="dark" markSize={32} showTag />
@@ -124,24 +129,23 @@ export default function LoginPage() {
 
           <div className="mt-14 space-y-4">
             <p className="font-mono text-[11px] uppercase tracking-[0.08em] text-[#5EEAD4]">
-              Identity & Session Control Plane
+              {t('auth.loginPanelEyebrow')}
             </p>
             <h1 className="text-[28px] font-semibold leading-[1.18] tracking-[-0.025em] text-[#F5F4F0]">
-              Tenant-isolated publishing console for security-first teams.
+              {t('auth.loginPanelTitle')}
             </h1>
             <p className="text-[13px] leading-relaxed text-[#A8A69F] max-w-md">
-              Every authenticated request is validated on the Express policy gate against your live
-              organization membership, role matrix, and SHA-256 audit chain.
+              {t('auth.loginPanelDesc')}
             </p>
           </div>
 
           <ul className="mt-8 space-y-3">
-            {SECURITY_GUARANTEES.map((item) => (
-              <li key={item} className="flex items-start gap-2.5 text-xs text-[#C8C6BE]">
+            {SECURITY_GUARANTEE_KEYS.map((key) => (
+              <li key={key} className="flex items-start gap-2.5 text-xs text-[#C8C6BE]">
                 <span className="mt-0.5 flex h-4 w-4 shrink-0 items-center justify-center rounded border border-[#25443A] bg-[#132922] text-[#34D399]">
                   <Check className="h-2.5 w-2.5" />
                 </span>
-                <span>{item}</span>
+                <span>{t(key)}</span>
               </li>
             ))}
           </ul>
@@ -150,19 +154,15 @@ export default function LoginPage() {
         <div className="rounded-md border border-[#272927] bg-[#1B1D1C] p-4 space-y-1.5">
           <div className="flex items-center gap-2 text-xs font-medium text-[#F5F4F0]">
             <ShieldCheck className="h-4 w-4 text-[#34D399]" />
-            Isolated Multi-Tenant Sandbox
+            {t('auth.sandboxTitle')}
           </div>
-          <p className="text-[11px] leading-relaxed text-[#9A968D]">
-            Use the seeded reviewer accounts to compare RBAC scopes within{' '}
-            <span className="font-mono text-[#D6D3CB]">acme-cloud-corp</span> or switch to{' '}
-            <span className="font-mono text-[#D6D3CB]">helios-fintech</span> to test isolation.
-          </p>
+          <p className="text-[11px] leading-relaxed text-[#9A968D]">{t('auth.sandboxDesc')}</p>
         </div>
       </aside>
 
       {/* Right Authentication Form Panel */}
       <main className="lg:col-span-7 flex flex-col justify-center px-4 sm:px-8 py-10 relative">
-        <div className="absolute right-4 top-4 sm:right-6 sm:top-6">
+        <div className="absolute end-4 top-4 sm:end-6 sm:top-6">
           <PreferencesControls />
         </div>
         <div className="mx-auto w-full max-w-[440px] space-y-5">
@@ -236,7 +236,7 @@ export default function LoginPage() {
                 disabled={oidcLoading}
               >
                 <KeyRound className="h-3.5 w-3.5 text-[#0F5C4D]" />
-                {oidcLoading ? 'Completing PKCE S256 handshake...' : t('auth.oidcBtn')}
+                {oidcLoading ? t('auth.oidcLoading') : t('auth.oidcBtn')}
               </Button>
 
               <p className="text-center text-xs text-[#66635C] pt-1">
@@ -259,7 +259,10 @@ export default function LoginPage() {
                 {t('auth.seededAccounts')}
               </span>
               <span className="font-mono text-[10.5px] text-[#716E67]">
-                Pass: <strong className="text-[#141413]">SocialGuard!2026</strong>
+                {t('auth.passShort')}{' '}
+                <strong className="text-[#141413]" dir="ltr">
+                  SocialGuard!2026
+                </strong>
               </span>
             </div>
             <div className="space-y-1">
@@ -271,14 +274,16 @@ export default function LoginPage() {
                     setValue('email', u.email);
                     setValue('password', 'SocialGuard!2026');
                   }}
-                  className="flex w-full items-center justify-between rounded-md border border-[#EAE7E0] bg-[#FAF9F6] px-2.5 py-1.5 text-left text-xs hover:border-[#0F5C4D]/40 hover:bg-[#EAF3F0]/60 transition-colors"
+                  className="flex w-full items-center justify-between rounded-md border border-[#EAE7E0] bg-[#FAF9F6] px-2.5 py-1.5 text-start text-xs hover:border-[#0F5C4D]/40 hover:bg-[#EAF3F0]/60 transition-colors"
                 >
                   <div className="min-w-0 truncate">
-                    <span className="font-medium text-[#141413]">{u.label}</span>
-                    <span className="ml-2 text-[#716E67] font-mono text-[11px]">{u.email}</span>
+                    <span className="font-medium text-[#141413]">{t(u.labelKey)}</span>
+                    <span className="ms-2 text-[#716E67] font-mono text-[11px]" dir="ltr">
+                      {u.email}
+                    </span>
                   </div>
-                  <Badge variant="secondary" className="text-[10px] shrink-0 ml-2 font-mono">
-                    {u.role}
+                  <Badge variant="secondary" className="text-[10px] shrink-0 ms-2 font-mono">
+                    {t(`common.roles.${u.role}` as TranslationKey)}
                   </Badge>
                 </button>
               ))}

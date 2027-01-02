@@ -116,7 +116,7 @@ export default function AnalyticsPage() {
             className="w-36"
             value={days}
             onChange={(e) => setDays(e.target.value)}
-            aria-label="Date range"
+            aria-label={t('analytics.dateRangeAria')}
           >
             <option value="7">{t('analytics.last7Days')}</option>
             <option value="30">{t('analytics.last30Days')}</option>
@@ -126,7 +126,7 @@ export default function AnalyticsPage() {
             className="w-40"
             value={platform}
             onChange={(e) => setPlatform(e.target.value)}
-            aria-label="Platform filter"
+            aria-label={t('analytics.platformFilterAria')}
           >
             <option value="">{t('posts.allPlatforms')}</option>
             {SOCIAL_PLATFORMS.map((p) => (
@@ -147,7 +147,7 @@ export default function AnalyticsPage() {
       {isLoading && <LoadingCards count={4} />}
       {isError && (
         <ErrorBanner
-          message={error instanceof Error ? error.message : 'Unable to fetch analytics'}
+          message={error instanceof Error ? error.message : t('analytics.loadError')}
           onRetry={() => refetch()}
         />
       )}
@@ -158,7 +158,7 @@ export default function AnalyticsPage() {
             <Card>
               <CardHeader className="flex flex-row items-center justify-between pb-2">
                 <span className="font-mono text-[10.5px] font-medium uppercase tracking-[0.06em] text-[#66635C]">
-                  Total Impressions
+                  {t('analytics.kpiImpressions')}
                 </span>
                 <Eye className="h-4 w-4 text-[#0F5C4D]" />
               </CardHeader>
@@ -167,14 +167,14 @@ export default function AnalyticsPage() {
                   {formatNumber(data.summary.impressions)}
                 </div>
                 <p className="text-xs text-[#66635C] mt-2 tabular-nums">
-                  Reach: {formatNumber(data.summary.reach)}
+                  {t('analytics.reachSub', { reach: formatNumber(data.summary.reach) })}
                 </p>
               </CardContent>
             </Card>
             <Card>
               <CardHeader className="flex flex-row items-center justify-between pb-2">
                 <span className="font-mono text-[10.5px] font-medium uppercase tracking-[0.06em] text-[#66635C]">
-                  Total Engagements
+                  {t('analytics.kpiEngagements')}
                 </span>
                 <Heart className="h-4 w-4 text-[#C47B2B]" />
               </CardHeader>
@@ -183,14 +183,17 @@ export default function AnalyticsPage() {
                   {formatNumber(data.summary.engagements)}
                 </div>
                 <p className="text-xs text-[#66635C] mt-2 tabular-nums">
-                  {formatNumber(data.summary.likes)} likes · {formatNumber(data.summary.shares)} shares
+                  {t('analytics.likesSharesSub', {
+                    likes: formatNumber(data.summary.likes),
+                    shares: formatNumber(data.summary.shares),
+                  })}
                 </p>
               </CardContent>
             </Card>
             <Card>
               <CardHeader className="flex flex-row items-center justify-between pb-2">
                 <span className="font-mono text-[10.5px] font-medium uppercase tracking-[0.06em] text-[#66635C]">
-                  Engagement Rate
+                  {t('analytics.kpiRate')}
                 </span>
                 <TrendingUp className="h-4 w-4 text-[#157F56]" />
               </CardHeader>
@@ -198,13 +201,15 @@ export default function AnalyticsPage() {
                 <div className="text-[28px] font-semibold tracking-[-0.02em] text-[#141413] tabular-nums leading-none">
                   {data.summary.engagementRate}%
                 </div>
-                <p className="text-xs text-[#66635C] mt-2">Across {data.rangeDays} days</p>
+                <p className="text-xs text-[#66635C] mt-2">
+                  {t('analytics.acrossDays', { days: data.rangeDays })}
+                </p>
               </CardContent>
             </Card>
             <Card>
               <CardHeader className="flex flex-row items-center justify-between pb-2">
                 <span className="font-mono text-[10.5px] font-medium uppercase tracking-[0.06em] text-[#66635C]">
-                  Link Clicks
+                  {t('analytics.kpiClicks')}
                 </span>
                 <MousePointerClick className="h-4 w-4 text-[#3B6E8C]" />
               </CardHeader>
@@ -213,7 +218,9 @@ export default function AnalyticsPage() {
                   {formatNumber(data.summary.clicks)}
                 </div>
                 <p className="text-xs text-[#66635C] mt-2 tabular-nums">
-                  {formatNumber(data.summary.totalFollowers)} audience size
+                  {t('analytics.audienceSub', {
+                    followers: formatNumber(data.summary.totalFollowers),
+                  })}
                 </p>
               </CardContent>
             </Card>
@@ -222,12 +229,15 @@ export default function AnalyticsPage() {
           <div className="grid gap-6 lg:grid-cols-2">
             <Card>
               <CardHeader className="border-b border-[#EFECE6] pb-4">
-                <CardTitle>Impressions & Reach Over Time</CardTitle>
-                <CardDescription>Daily organic reach trend</CardDescription>
+                <CardTitle>{t('analytics.trendTitle')}</CardTitle>
+                <CardDescription>{t('analytics.trendDesc')}</CardDescription>
               </CardHeader>
               <CardContent className="pt-5">
                 {data.timeseries.length === 0 ? (
-                  <EmptyState title="No data" description="No snapshots found for this period." />
+                  <EmptyState
+                    title={t('analytics.noDataTitle')}
+                    description={t('analytics.noDataDesc')}
+                  />
                 ) : (
                   <div className="h-[260px]">
                     <ResponsiveContainer width="100%" height="100%">
@@ -267,7 +277,7 @@ export default function AnalyticsPage() {
                           strokeWidth={2}
                           fill="url(#analyticsImp)"
                           animationDuration={300}
-                          name="Impressions"
+                          name={t('analytics.colImpressions')}
                         />
                         <Area
                           type="monotone"
@@ -276,7 +286,7 @@ export default function AnalyticsPage() {
                           strokeWidth={2}
                           fill="url(#analyticsReach)"
                           animationDuration={300}
-                          name="Reach"
+                          name={t('analytics.reach')}
                         />
                       </AreaChart>
                     </ResponsiveContainer>
@@ -287,14 +297,14 @@ export default function AnalyticsPage() {
 
             <Card>
               <CardHeader className="border-b border-[#EFECE6] pb-4">
-                <CardTitle>Engagement Breakdown by Platform</CardTitle>
-                <CardDescription>Likes, comments, and shares comparison</CardDescription>
+                <CardTitle>{t('analytics.breakdownTitle')}</CardTitle>
+                <CardDescription>{t('analytics.breakdownDesc')}</CardDescription>
               </CardHeader>
               <CardContent className="pt-5">
                 {data.platformBreakdown.length === 0 ? (
                   <EmptyState
-                    title="No platform data"
-                    description="Connect channels to track metrics."
+                    title={t('analytics.noPlatformTitle')}
+                    description={t('analytics.noPlatformDesc')}
                   />
                 ) : (
                   <div className="h-[260px]">
@@ -321,21 +331,21 @@ export default function AnalyticsPage() {
                         <Bar
                           dataKey="likes"
                           fill={CHART_COLORS.primary}
-                          name="Likes"
+                          name={t('analytics.colLikes')}
                           animationDuration={300}
                           radius={[3, 3, 0, 0]}
                         />
                         <Bar
                           dataKey="comments"
                           fill={CHART_COLORS.secondary}
-                          name="Comments"
+                          name={t('analytics.colComments')}
                           animationDuration={300}
                           radius={[3, 3, 0, 0]}
                         />
                         <Bar
                           dataKey="shares"
                           fill={CHART_COLORS.tertiary}
-                          name="Shares"
+                          name={t('analytics.colShares')}
                           animationDuration={300}
                           radius={[3, 3, 0, 0]}
                         />
@@ -349,31 +359,29 @@ export default function AnalyticsPage() {
 
           <Card className="overflow-hidden">
             <CardHeader className="border-b border-[#EFECE6] pb-4">
-              <CardTitle>Top Performing Published Posts</CardTitle>
-              <CardDescription>
-                Ranked by organic impressions inside this organization
-              </CardDescription>
+              <CardTitle>{t('analytics.topPostsTitle')}</CardTitle>
+              <CardDescription>{t('analytics.topPostsDesc')}</CardDescription>
             </CardHeader>
             <CardContent className="p-0">
               {data.topPosts.length === 0 ? (
                 <div className="p-6">
                   <EmptyState
-                    title="No published posts yet"
-                    description="Publish a post from the Posts page to view post-level attribution."
+                    title={t('analytics.noPublishedTitle')}
+                    description={t('analytics.noPublishedDesc')}
                   />
                 </div>
               ) : (
                 <Table>
                   <TableHeader>
                     <TableRow>
-                      <TableHead>Post Title</TableHead>
-                      <TableHead>Platform</TableHead>
-                      <TableHead>Published</TableHead>
-                      <TableHead className="text-right">Impressions</TableHead>
-                      <TableHead className="text-right">Likes</TableHead>
-                      <TableHead className="text-right">Comments</TableHead>
-                      <TableHead className="text-right">Shares</TableHead>
-                      <TableHead className="text-right">Clicks</TableHead>
+                      <TableHead>{t('analytics.colTitle')}</TableHead>
+                      <TableHead>{t('common.platform')}</TableHead>
+                      <TableHead>{t('analytics.colPublished')}</TableHead>
+                      <TableHead className="text-end">{t('analytics.colImpressions')}</TableHead>
+                      <TableHead className="text-end">{t('analytics.colLikes')}</TableHead>
+                      <TableHead className="text-end">{t('analytics.colComments')}</TableHead>
+                      <TableHead className="text-end">{t('analytics.colShares')}</TableHead>
+                      <TableHead className="text-end">{t('analytics.colClicks')}</TableHead>
                     </TableRow>
                   </TableHeader>
                   <TableBody>

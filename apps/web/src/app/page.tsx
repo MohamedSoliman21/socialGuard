@@ -11,86 +11,92 @@ import {
   Terminal,
   Users,
 } from 'lucide-react';
+import type { TranslationKey } from '@/lib/i18n';
 import { SocialGuardLogo } from '@/components/brand-logo';
 import { PreferencesControls } from '@/components/preferences-controls';
 import { usePreferences } from '@/components/providers';
 import { Button } from '@/components/ui/button';
 
-const CAPABILITIES = [
+const CAPABILITIES: Array<{
+  index: string;
+  tag: string;
+  icon: React.ComponentType<{ className?: string }>;
+  titleKey: TranslationKey;
+  descKey: TranslationKey;
+}> = [
   {
     index: '01',
     tag: 'TENANTSCOPE + RLS',
     icon: Lock,
-    title: 'Strict Multi-Tenant Isolation',
-    description:
-      'Every PostgreSQL Drizzle query binds through TenantScope with server-side membership checks, uniform 404 anti-IDOR responses, and defense-in-depth RLS policies.',
+    titleKey: 'hero.capabilities.c1Title',
+    descKey: 'hero.capabilities.c1Desc',
   },
   {
     index: '02',
     tag: 'RBAC ∩ OAUTH',
     icon: Users,
-    title: '4-Tier Server-Enforced RBAC',
-    description:
-      'Owner, Admin, Editor, and Viewer permissions intersect dynamically with least-privilege token scopes across every REST route, GraphQL resolver, and MCP tool.',
+    titleKey: 'hero.capabilities.c2Title',
+    descKey: 'hero.capabilities.c2Desc',
   },
   {
     index: '03',
     tag: 'PKCE + GRAPHQL',
     icon: Code2,
-    title: 'Hardened REST & GraphQL APIs',
-    description:
-      'OAuth 2.0/OIDC with PKCE S256, double-submit CSRF, sliding-window rate limits, and GraphQL AST depth (5), complexity (150), and alias (10) guards.',
+    titleKey: 'hero.capabilities.c3Title',
+    descKey: 'hero.capabilities.c3Desc',
   },
   {
     index: '04',
     tag: 'MCP SANDBOX',
     icon: Bot,
-    title: 'Least-Privilege MCP AI Agents',
-    description:
-      'Standalone MCP server holds zero database credentials, enforces prompt-injection firewalling, redacts secrets/PII, and gates drafts behind human approval.',
+    titleKey: 'hero.capabilities.c4Title',
+    descKey: 'hero.capabilities.c4Desc',
   },
   {
     index: '05',
     tag: 'SHA-256 CHAIN',
     icon: ShieldCheck,
-    title: 'Tamper-Evident Audit Ledger',
-    description:
-      'Sequential SHA-256 hash-chained audit logs, real-time anomaly alerting, session inventory revocation, and cryptographic chain verification in Security Center.',
+    titleKey: 'hero.capabilities.c5Title',
+    descKey: 'hero.capabilities.c5Desc',
   },
   {
     index: '06',
     tag: 'AES-256-GCM',
     icon: KeyRound,
-    title: 'Zero-Trust Credential Lifecycle',
-    description:
-      'Scrypt password hashing with timing protection, AES-256-GCM encrypted social OAuth tokens, one-time API key reveal with SHA-256 storage, and instant rotation.',
+    titleKey: 'hero.capabilities.c6Title',
+    descKey: 'hero.capabilities.c6Desc',
   },
 ];
 
-const ARCHITECTURE_LAYERS = [
+const ARCHITECTURE_LAYERS: Array<{
+  pkg: string;
+  roleKey: TranslationKey;
+  boundaryKey: TranslationKey;
+  statusKey: TranslationKey;
+}> = [
   {
     pkg: '@socialguard/web',
-    role: 'Next.js UI Proxy',
-    boundary: 'Zero DB drivers · Cookie + CSRF',
-    status: 'ISOLATED',
+    roleKey: 'hero.inspector.webRole',
+    boundaryKey: 'hero.inspector.webBoundary',
+    statusKey: 'hero.inspector.webStatus',
   },
   {
     pkg: '@socialguard/mcp-server',
-    role: 'Standalone AI Tools',
-    boundary: 'Zero DB creds · sg_agent_* only',
-    status: 'SCOPED',
+    roleKey: 'hero.inspector.mcpRole',
+    boundaryKey: 'hero.inspector.mcpBoundary',
+    statusKey: 'hero.inspector.mcpStatus',
   },
   {
     pkg: '@socialguard/api',
-    role: 'Express Policy Gate',
-    boundary: 'RBAC ∩ Scopes · Helmet · Rate Limit',
-    status: 'ENFORCED',
+    roleKey: 'hero.inspector.apiRole',
+    boundaryKey: 'hero.inspector.apiBoundary',
+    statusKey: 'hero.inspector.apiStatus',
   },
   {
     pkg: '@socialguard/db',
-    role: 'PostgreSQL + Drizzle',
-    boundary: 'TenantScope UUIDs · RLS · Audit Chain',
-    status: 'VERIFIED',
+    roleKey: 'hero.inspector.dbRole',
+    boundaryKey: 'hero.inspector.dbBoundary',
+    statusKey: 'hero.inspector.dbStatus',
   },
 ];
 
@@ -102,7 +108,10 @@ export default function LandingPage() {
       {/* Architectural Top Navigation */}
       <header className="sticky top-0 z-20 border-b border-[#E5E2DC] bg-[#F7F6F3]/95 backdrop-blur">
         <div className="mx-auto flex h-16 max-w-[1200px] items-center justify-between px-4 sm:px-6 lg:px-8">
-          <Link href="/" className="focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0F5C4D] rounded-md">
+          <Link
+            href="/"
+            className="focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0F5C4D] rounded-md"
+          >
             <SocialGuardLogo markSize={30} />
           </Link>
 
@@ -168,26 +177,34 @@ export default function LandingPage() {
                 {/* Spec Strip */}
                 <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 pt-6 border-t border-[#E5E2DC]">
                   <div>
-                    <p className="font-mono text-xs font-semibold text-[#141413]">4-Tier RBAC</p>
-                    <p className="text-[11px] text-[#716E67] mt-0.5">Role ∩ Token Scope</p>
+                    <p className="font-mono text-xs font-semibold text-[#141413]">
+                      {t('hero.specs.rbacTitle')}
+                    </p>
+                    <p className="text-[11px] text-[#716E67] mt-0.5">{t('hero.specs.rbacDesc')}</p>
                   </div>
                   <div>
-                    <p className="font-mono text-xs font-semibold text-[#141413]">PKCE S256</p>
-                    <p className="text-[11px] text-[#716E67] mt-0.5">OAuth 2.0 & OIDC</p>
+                    <p className="font-mono text-xs font-semibold text-[#141413]">
+                      {t('hero.specs.pkceTitle')}
+                    </p>
+                    <p className="text-[11px] text-[#716E67] mt-0.5">{t('hero.specs.pkceDesc')}</p>
                   </div>
                   <div>
-                    <p className="font-mono text-xs font-semibold text-[#141413]">Zero-DB MCP</p>
-                    <p className="text-[11px] text-[#716E67] mt-0.5">Human Approval Gate</p>
+                    <p className="font-mono text-xs font-semibold text-[#141413]">
+                      {t('hero.specs.mcpTitle')}
+                    </p>
+                    <p className="text-[11px] text-[#716E67] mt-0.5">{t('hero.specs.mcpDesc')}</p>
                   </div>
                   <div>
-                    <p className="font-mono text-xs font-semibold text-[#141413]">SHA-256</p>
-                    <p className="text-[11px] text-[#716E67] mt-0.5">Chained Audit Logs</p>
+                    <p className="font-mono text-xs font-semibold text-[#141413]">
+                      {t('hero.specs.shaTitle')}
+                    </p>
+                    <p className="text-[11px] text-[#716E67] mt-0.5">{t('hero.specs.shaDesc')}</p>
                   </div>
                 </div>
               </div>
 
               {/* Right Column: Framed Security Architecture & Request Trace Inspector */}
-              <div className="lg:col-span-6">
+              <div className="lg:col-span-6" dir="ltr">
                 <div className="rounded-lg border border-[#2A2C2A] bg-[#151615] text-[#F5F4F0] shadow-elevated overflow-hidden">
                   {/* Window Header */}
                   <div className="flex items-center justify-between border-b border-[#262826] bg-[#1B1D1C] px-4 py-2.5">
@@ -197,7 +214,7 @@ export default function LandingPage() {
                     </div>
                     <span className="inline-flex items-center gap-1.5 rounded border border-[#25443A] bg-[#132922] px-2 py-0.5 font-mono text-[10px] font-medium text-[#5EEAD4]">
                       <span className="h-1.5 w-1.5 rounded-full bg-[#34D399]" />
-                      CHAIN INTACT
+                      {t('hero.inspector.chainIntact')}
                     </span>
                   </div>
 
@@ -205,7 +222,7 @@ export default function LandingPage() {
                   <div className="p-4 sm:p-5 space-y-4 architectural-grid-dark">
                     <div>
                       <p className="font-mono text-[10px] uppercase tracking-[0.08em] text-[#8C8A82] mb-2.5">
-                        Package-Level Trust Boundaries
+                        {t('hero.inspector.boundariesHeader')}
                       </p>
                       <div className="divide-y divide-[#252725] rounded-md border border-[#272927] bg-[#111211]/90">
                         {ARCHITECTURE_LAYERS.map((layer) => (
@@ -216,15 +233,15 @@ export default function LandingPage() {
                                   {layer.pkg}
                                 </span>
                                 <span className="ml-2 text-[11px] text-[#8C8A82]">
-                                  {layer.role}
+                                  {t(layer.roleKey)}
                                 </span>
                               </div>
                               <span className="shrink-0 rounded bg-[#1A2D27] px-1.5 py-0.5 font-mono text-[9.5px] font-semibold text-[#5EEAD4]">
-                                {layer.status}
+                                {t(layer.statusKey)}
                               </span>
                             </div>
                             <p className="font-mono text-[10.5px] text-[#9E9C94]">
-                              {layer.boundary}
+                              {t(layer.boundaryKey)}
                             </p>
                           </div>
                         ))}
@@ -240,7 +257,7 @@ export default function LandingPage() {
                       <div className="space-y-1 text-[#C8C6BE]">
                         <div className="flex justify-between gap-3">
                           <span className="text-[#8C8A82]">tenant_scope</span>
-                          <span className="text-[#F5F4F0]">acme-cloud-corp (RLS active)</span>
+                          <span className="text-[#F5F4F0]">acme-cloud-corp (RLS)</span>
                         </div>
                         <div className="flex justify-between gap-3">
                           <span className="text-[#8C8A82]">effective_authz</span>
@@ -248,7 +265,7 @@ export default function LandingPage() {
                         </div>
                         <div className="flex justify-between gap-3">
                           <span className="text-[#8C8A82]">prompt_firewall</span>
-                          <span className="text-[#34D399]">PASSED · 0 secrets redacted</span>
+                          <span className="text-[#34D399]">{t('hero.inspector.tracePassed')}</span>
                         </div>
                         <div className="flex justify-between gap-3">
                           <span className="text-[#8C8A82]">approval_policy</span>
@@ -298,10 +315,10 @@ export default function LandingPage() {
                       </div>
                     </div>
                     <h3 className="text-[15px] font-semibold tracking-[-0.015em] text-[#141413]">
-                      {item.title}
+                      {t(item.titleKey)}
                     </h3>
                     <p className="mt-2 text-[13px] leading-relaxed text-[#57554F]">
-                      {item.description}
+                      {t(item.descKey)}
                     </p>
                   </div>
                 </div>
@@ -333,10 +350,10 @@ export default function LandingPage() {
                       Acme Cloud Corp
                     </span>
                     <span className="font-mono text-[10px] uppercase text-[#0F5C4D] bg-[#EAF3F0] border border-[#B8DBD0] px-1.5 py-0.5 rounded">
-                      Tenant A
+                      {t('hero.tenantALabel')}
                     </span>
                   </div>
-                  <p className="font-mono text-[11px] text-[#57554F]">
+                  <p className="font-mono text-[11px] text-[#57554F]" dir="ltr">
                     alice@acmecloud.io · OWNER
                     <br />
                     dave@acmecloud.io · VIEWER
@@ -348,18 +365,21 @@ export default function LandingPage() {
                       Helios Fintech
                     </span>
                     <span className="font-mono text-[10px] uppercase text-[#57554F] bg-white border border-[#DCD8CF] px-1.5 py-0.5 rounded">
-                      Tenant B
+                      {t('hero.tenantBLabel')}
                     </span>
                   </div>
                   <p className="font-mono text-[11px] text-[#57554F]">
-                    eve@heliosfintech.io · OWNER
+                    <span dir="ltr">eve@heliosfintech.io · OWNER</span>
                     <br />
-                    Embargoed drafts isolated via RLS
+                    {t('hero.tenantBNote')}
                   </p>
                 </div>
                 <div className="sm:col-span-2 flex flex-wrap items-center justify-between gap-3 pt-1">
                   <span className="font-mono text-xs text-[#66635C]">
-                    Seeded reviewer password: <strong className="text-[#141413]">SocialGuard!2026</strong>
+                    {t('hero.seededPassword')}{' '}
+                    <strong className="text-[#141413]" dir="ltr">
+                      SocialGuard!2026
+                    </strong>
                   </span>
                   <Button asChild size="sm">
                     <Link href="/login">
@@ -377,7 +397,7 @@ export default function LandingPage() {
       <footer className="border-t border-[#E5E2DC] bg-[#F7F6F3]">
         <div className="mx-auto flex flex-col sm:flex-row max-w-[1200px] items-center justify-between gap-4 px-4 sm:px-6 lg:px-8 py-6">
           <SocialGuardLogo markSize={24} />
-          <p className="font-mono text-[11px] text-[#716E67]">
+          <p className="font-mono text-[11px] text-[#716E67]" dir="ltr">
             Next.js · Express · PostgreSQL · Drizzle · OAuth 2.0/OIDC · MCP SDK
           </p>
         </div>

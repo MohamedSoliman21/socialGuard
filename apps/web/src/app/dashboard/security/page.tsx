@@ -165,7 +165,7 @@ export default function SecurityCenterPage() {
   const { session, can } = useSession();
   const queryClient = useQueryClient();
   const { toast } = useToast();
-  const { t } = usePreferences();
+  const { t, tEnum } = usePreferences();
   const [auditSearch, setAuditSearch] = useState('');
   const [whName, setWhName] = useState('');
   const [whUrl, setWhUrl] = useState('');
@@ -206,10 +206,10 @@ export default function SecurityCenterPage() {
       setWhName('');
       setWhUrl('');
       queryClient.invalidateQueries({ queryKey: ['security-webhooks'] });
-      toast({ title: 'SIEM webhook registered', variant: 'success' });
+      toast({ title: t('security.toastWebhookAdded'), variant: 'success' });
     },
     onError: (err: Error) => {
-      toast({ title: 'Webhook rejected', description: err.message, variant: 'error' });
+      toast({ title: t('security.toastWebhookRejected'), description: err.message, variant: 'error' });
     },
   });
 
@@ -217,7 +217,7 @@ export default function SecurityCenterPage() {
     mutationFn: (id: string) => apiFetch(`/api/v1/security/webhooks/${id}`, { method: 'DELETE' }),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['security-webhooks'] });
-      toast({ title: 'Webhook removed', variant: 'default' });
+      toast({ title: t('security.toastWebhookRemoved'), variant: 'default' });
     },
   });
 
@@ -229,7 +229,9 @@ export default function SecurityCenterPage() {
     onSuccess: (res) => {
       queryClient.invalidateQueries({ queryKey: ['security-webhooks'] });
       toast({
-        title: res.delivered ? `Webhook delivered (HTTP ${res.statusCode})` : `Delivery returned HTTP ${res.statusCode}`,
+        title: res.delivered
+          ? t('security.toastWebhookDelivered', { code: res.statusCode })
+          : t('security.toastWebhookFailed', { code: res.statusCode }),
         variant: res.delivered ? 'success' : 'error',
       });
     },
@@ -240,7 +242,7 @@ export default function SecurityCenterPage() {
       apiFetch(`/api/v1/security/events/${id}`, { method: 'PATCH', json: { status } }),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['security-overview'] });
-      toast({ title: 'Security alert status updated', variant: 'success' });
+      toast({ title: t('security.toastAlertUpdated'), variant: 'success' });
     },
   });
 
@@ -248,7 +250,7 @@ export default function SecurityCenterPage() {
     mutationFn: (id: string) => apiFetch(`/api/v1/sessions/${id}`, { method: 'DELETE' }),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['security-overview'] });
-      toast({ title: 'Session terminated immediately', variant: 'success' });
+      toast({ title: t('security.toastSessionTerminated'), variant: 'success' });
     },
   });
 
@@ -256,7 +258,7 @@ export default function SecurityCenterPage() {
     mutationFn: (id: string) => apiFetch(`/api/v1/api-keys/${id}`, { method: 'DELETE' }),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['security-overview'] });
-      toast({ title: 'API key revoked', variant: 'success' });
+      toast({ title: t('security.toastKeyRevoked'), variant: 'success' });
     },
   });
 
@@ -268,10 +270,10 @@ export default function SecurityCenterPage() {
     onSuccess: (res) => {
       toast({
         title: res.integrity.valid
-          ? `Audit Hash Chain Verified (${res.integrity.checkedCount} entries)`
-          : 'Audit Hash Chain Integrity Warning',
+          ? t('security.toastChainVerified', { count: res.integrity.checkedCount })
+          : t('security.toastChainWarning'),
         description: res.integrity.valid
-          ? 'Every SHA-256 link matches cryptographically with zero tampering.'
+          ? t('security.toastChainVerifiedDesc')
           : res.integrity.reason,
         variant: res.integrity.valid ? 'success' : 'error',
       });
@@ -283,13 +285,13 @@ export default function SecurityCenterPage() {
       <div className="space-y-6">
         <div className="pb-3 border-b border-[#E5E2DC]">
           <p className="font-mono text-[10.5px] uppercase tracking-[0.08em] text-[#716E67]">
-            SOC Telemetry & Cryptography
+            {t('security.eyebrowRestricted')}
           </p>
           <h1 className="text-[24px] sm:text-[26px] font-semibold tracking-[-0.025em] text-[#141413] mt-0.5">
-            Security Center
+            {t('security.title')}
           </h1>
         </div>
-        <PermissionNotice requiredRole="Administrator or Organization Owner" />
+        <PermissionNotice requiredRole={t('common.adminOrOrgOwner')} />
       </div>
     );
   }
@@ -327,14 +329,14 @@ export default function SecurityCenterPage() {
           disabled={verifyChainMutation.isPending}
         >
           <ShieldCheck className="h-4 w-4 text-[#0F5C4D]" />
-          {verifyChainMutation.isPending ? 'Verifying SHA-256 Chain...' : t('security.verifyChain')}
+          {verifyChainMutation.isPending ? t('security.verifyingChain') : t('security.verifyChain')}
         </Button>
       </div>
 
       {isLoading && <LoadingCards count={4} />}
       {isError && (
         <ErrorBanner
-          message={error instanceof Error ? error.message : 'Unable to load security overview'}
+          message={error instanceof Error ? error.message : t('security.loadError')}
           onRetry={() => refetch()}
         />
       )}
@@ -346,7 +348,7 @@ export default function SecurityCenterPage() {
             <Card>
               <CardHeader className="flex flex-row items-center justify-between pb-2">
                 <span className="font-mono text-[10.5px] font-medium uppercase tracking-[0.06em] text-[#66635C]">
-                  Open Suspicious Alerts
+                  {t('security.kpiAlerts')}
                 </span>
                 <ShieldAlert className="h-4 w-4 text-[#B91C1C]" />
               </CardHeader>
@@ -355,7 +357,7 @@ export default function SecurityCenterPage() {
                   {data.summary.openSecurityAlerts}
                 </div>
                 <p className="text-xs text-[#66635C] mt-2 tabular-nums">
-                  {data.summary.mcpBlockedCount} AI/MCP block(s) logged
+                  {t('security.kpiAlertsSub', { count: data.summary.mcpBlockedCount })}
                 </p>
               </CardContent>
             </Card>
@@ -363,7 +365,7 @@ export default function SecurityCenterPage() {
             <Card>
               <CardHeader className="flex flex-row items-center justify-between pb-2">
                 <span className="font-mono text-[10.5px] font-medium uppercase tracking-[0.06em] text-[#66635C]">
-                  Failed Logins (24h)
+                  {t('security.kpiFailedLogins')}
                 </span>
                 <Lock className="h-4 w-4 text-[#B45309]" />
               </CardHeader>
@@ -372,7 +374,7 @@ export default function SecurityCenterPage() {
                   {data.summary.failedLogins24h}
                 </div>
                 <p className="text-xs text-[#126645] font-medium mt-2 tabular-nums">
-                  {data.summary.successfulLogins24h} successful auth(s)
+                  {t('security.kpiFailedLoginsSub', { count: data.summary.successfulLogins24h })}
                 </p>
               </CardContent>
             </Card>
@@ -380,7 +382,7 @@ export default function SecurityCenterPage() {
             <Card>
               <CardHeader className="flex flex-row items-center justify-between pb-2">
                 <span className="font-mono text-[10.5px] font-medium uppercase tracking-[0.06em] text-[#66635C]">
-                  Sessions & API Keys
+                  {t('security.kpiSessionsKeys')}
                 </span>
                 <KeyRound className="h-4 w-4 text-[#0F5C4D]" />
               </CardHeader>
@@ -389,7 +391,9 @@ export default function SecurityCenterPage() {
                   {data.summary.activeSessionsCount} / {data.summary.activeApiKeyCount}
                 </div>
                 <p className="text-xs text-[#66635C] mt-2 tabular-nums">
-                  {data.summary.totalApiUsage.toLocaleString()} total API key calls
+                  {t('security.kpiSessionsKeysSub', {
+                    calls: data.summary.totalApiUsage.toLocaleString(),
+                  })}
                 </p>
               </CardContent>
             </Card>
@@ -403,7 +407,7 @@ export default function SecurityCenterPage() {
             >
               <CardHeader className="flex flex-row items-center justify-between pb-2">
                 <span className="font-mono text-[10.5px] font-medium uppercase tracking-[0.06em] text-[#57554F]">
-                  Audit Chain Integrity
+                  {t('security.kpiAuditChain')}
                 </span>
                 <CheckCircle2
                   className={
@@ -421,10 +425,14 @@ export default function SecurityCenterPage() {
                       : 'font-mono text-[26px] font-semibold tracking-[-0.02em] text-[#9E1F1F] leading-none'
                   }
                 >
-                  {data.summary.auditChainIntegrity.valid ? 'INTACT' : 'BROKEN'}
+                  {data.summary.auditChainIntegrity.valid
+                    ? t('security.intact')
+                    : t('security.broken')}
                 </div>
                 <p className="text-xs text-[#57554F] mt-2 tabular-nums">
-                  {data.summary.auditChainIntegrity.checkedCount} SHA-256 chained events
+                  {t('security.kpiAuditChainSub', {
+                    count: data.summary.auditChainIntegrity.checkedCount,
+                  })}
                 </p>
               </CardContent>
             </Card>
@@ -433,8 +441,8 @@ export default function SecurityCenterPage() {
           {/* Auth Activity Chart */}
           <Card>
             <CardHeader className="border-b border-[#EFECE6] pb-4">
-              <CardTitle>Authentication Activity (7 Days)</CardTitle>
-              <CardDescription>Successful logins vs failed / locked attempts</CardDescription>
+              <CardTitle>{t('security.authChartTitle')}</CardTitle>
+              <CardDescription>{t('security.authChartDesc')}</CardDescription>
             </CardHeader>
             <CardContent className="pt-5">
               <div className="h-[220px]">
@@ -462,14 +470,14 @@ export default function SecurityCenterPage() {
                     <Bar
                       dataKey="success"
                       fill={CHART_COLORS.primary}
-                      name="Successful Auth"
+                      name={t('security.successfulAuth')}
                       animationDuration={300}
                       radius={[3, 3, 0, 0]}
                     />
                     <Bar
                       dataKey="failed"
                       fill={CHART_COLORS.danger}
-                      name="Failed / Blocked"
+                      name={t('security.failedBlocked')}
                       animationDuration={300}
                       radius={[3, 3, 0, 0]}
                     />
@@ -483,22 +491,24 @@ export default function SecurityCenterPage() {
           <Tabs defaultValue="suspicious">
             <TabsList>
               <TabsTrigger value="suspicious">
-                Suspicious Activity ({data.suspiciousActivity.length})
+                {t('security.tabSuspicious', { count: data.suspiciousActivity.length })}
               </TabsTrigger>
               <TabsTrigger value="auth">
-                Auth & Failed Logins ({data.authActivity.length})
+                {t('security.tabAuth', { count: data.authActivity.length })}
               </TabsTrigger>
               <TabsTrigger value="sessions">
-                Active Sessions ({data.activeSessions.length})
+                {t('security.tabSessions', { count: data.activeSessions.length })}
               </TabsTrigger>
               <TabsTrigger value="apikeys">
-                API Keys & Usage ({data.apiKeyInventory.length})
+                {t('security.tabApiKeys', { count: data.apiKeyInventory.length })}
               </TabsTrigger>
-              <TabsTrigger value="permissions">Permission Changes</TabsTrigger>
-              <TabsTrigger value="mcp">MCP Tool Activity ({data.mcpActivity.length})</TabsTrigger>
-              <TabsTrigger value="audit">Audit Event History</TabsTrigger>
+              <TabsTrigger value="permissions">{t('security.tabPermissions')}</TabsTrigger>
+              <TabsTrigger value="mcp">
+                {t('security.tabMcp', { count: data.mcpActivity.length })}
+              </TabsTrigger>
+              <TabsTrigger value="audit">{t('security.tabAudit')}</TabsTrigger>
               <TabsTrigger value="webhooks">
-                SIEM Webhooks ({webhooksQuery.data?.webhooks.length ?? 0})
+                {t('security.tabWebhooks', { count: webhooksQuery.data?.webhooks.length ?? 0 })}
               </TabsTrigger>
             </TabsList>
 
@@ -509,20 +519,20 @@ export default function SecurityCenterPage() {
                   {data.suspiciousActivity.length === 0 ? (
                     <div className="p-6">
                       <EmptyState
-                        title="No suspicious security events"
-                        description="Cross-tenant probes, brute-force bursts, and prompt-injection attempts appear here automatically."
+                        title={t('security.emptySuspiciousTitle')}
+                        description={t('security.emptySuspiciousDesc')}
                       />
                     </div>
                   ) : (
                     <Table>
                       <TableHeader>
                         <TableRow>
-                          <TableHead>Event Type</TableHead>
-                          <TableHead>Severity</TableHead>
-                          <TableHead>Summary</TableHead>
-                          <TableHead>Actor / IP</TableHead>
-                          <TableHead>Status</TableHead>
-                          <TableHead className="text-right">Action</TableHead>
+                          <TableHead>{t('security.colEventType')}</TableHead>
+                          <TableHead>{t('security.colSeverity')}</TableHead>
+                          <TableHead>{t('common.summary')}</TableHead>
+                          <TableHead>{t('security.colActorIp')}</TableHead>
+                          <TableHead>{t('common.status')}</TableHead>
+                          <TableHead className="text-end">{t('common.action')}</TableHead>
                         </TableRow>
                       </TableHeader>
                       <TableBody>
@@ -536,7 +546,7 @@ export default function SecurityCenterPage() {
                                 variant={severityVariant(ev.severity)}
                                 className="font-mono text-[10px]"
                               >
-                                {ev.severity}
+                                {tEnum('severities', ev.severity)}
                               </Badge>
                             </TableCell>
                             <TableCell className="text-xs max-w-md text-[#3B3A36]">
@@ -551,10 +561,10 @@ export default function SecurityCenterPage() {
                                 variant={ev.status === 'OPEN' ? 'warning' : 'success'}
                                 className="font-mono text-[10px]"
                               >
-                                {ev.status}
+                                {tEnum('statuses', ev.status)}
                               </Badge>
                             </TableCell>
-                            <TableCell className="text-right">
+                            <TableCell className="text-end">
                               {ev.status === 'OPEN' && can('security:manage') && (
                                 <Button
                                   size="sm"
@@ -563,7 +573,7 @@ export default function SecurityCenterPage() {
                                     resolveEventMutation.mutate({ id: ev.id, status: 'RESOLVED' })
                                   }
                                 >
-                                  Resolve
+                                  {t('common.resolve')}
                                 </Button>
                               )}
                             </TableCell>
@@ -583,11 +593,11 @@ export default function SecurityCenterPage() {
                   <Table>
                     <TableHeader>
                       <TableRow>
-                        <TableHead>Event</TableHead>
-                        <TableHead>Actor</TableHead>
-                        <TableHead>Outcome</TableHead>
-                        <TableHead>IP Address</TableHead>
-                        <TableHead>Timestamp</TableHead>
+                        <TableHead>{t('security.colEvent')}</TableHead>
+                        <TableHead>{t('security.colActor')}</TableHead>
+                        <TableHead>{t('security.colOutcome')}</TableHead>
+                        <TableHead>{t('security.colIpAddress')}</TableHead>
+                        <TableHead>{t('security.colTimestamp')}</TableHead>
                       </TableRow>
                     </TableHeader>
                     <TableBody>
@@ -604,7 +614,7 @@ export default function SecurityCenterPage() {
                               variant={a.outcome === 'SUCCESS' ? 'success' : 'destructive'}
                               className="font-mono text-[10px]"
                             >
-                              {a.outcome}
+                              {tEnum('outcomes', a.outcome)}
                             </Badge>
                           </TableCell>
                           <TableCell className="font-mono text-xs text-[#66635C]">
@@ -628,11 +638,11 @@ export default function SecurityCenterPage() {
                   <Table>
                     <TableHeader>
                       <TableRow>
-                        <TableHead>User</TableHead>
-                        <TableHead>Auth Method</TableHead>
-                        <TableHead>IP & Client</TableHead>
-                        <TableHead>Last Active</TableHead>
-                        <TableHead className="text-right">Action</TableHead>
+                        <TableHead>{t('security.colUser')}</TableHead>
+                        <TableHead>{t('security.colAuthMethod')}</TableHead>
+                        <TableHead>{t('security.colIpClient')}</TableHead>
+                        <TableHead>{t('security.colLastActive')}</TableHead>
+                        <TableHead className="text-end">{t('common.action')}</TableHead>
                       </TableRow>
                     </TableHeader>
                     <TableBody>
@@ -642,18 +652,18 @@ export default function SecurityCenterPage() {
                             <p className="font-medium text-[#141413]">
                               {s.userName}{' '}
                               {s.isCurrent && (
-                                <Badge variant="success" className="ml-1 text-[10px]">
-                                  Current
+                                <Badge variant="success" className="ms-1 text-[10px]">
+                                  {t('common.current')}
                                 </Badge>
                               )}
                             </p>
                             <p className="text-xs font-mono text-[#66635C]">
-                              {s.userEmail} ({s.role})
+                              {s.userEmail} ({tEnum('roles', s.role)})
                             </p>
                           </TableCell>
                           <TableCell>
                             <Badge variant="outline" className="font-mono uppercase text-[10px]">
-                              {s.authMethod}
+                              {tEnum('authMethods', s.authMethod)}
                             </Badge>
                           </TableCell>
                           <TableCell className="text-xs text-[#66635C] max-w-xs truncate">
@@ -666,14 +676,14 @@ export default function SecurityCenterPage() {
                           <TableCell className="font-mono text-[11px] text-[#716E67] tabular-nums">
                             {formatDateTime(s.lastActivityAt)}
                           </TableCell>
-                          <TableCell className="text-right">
+                          <TableCell className="text-end">
                             {!s.isCurrent && can('sessions:revoke') && (
                               <Button
                                 size="sm"
                                 variant="outline"
                                 onClick={() => revokeSessionMutation.mutate(s.id)}
                               >
-                                Revoke
+                                {t('common.revoke')}
                               </Button>
                             )}
                           </TableCell>
@@ -692,12 +702,12 @@ export default function SecurityCenterPage() {
                   <Table>
                     <TableHeader>
                       <TableRow>
-                        <TableHead>Key</TableHead>
-                        <TableHead>Scopes</TableHead>
-                        <TableHead>API Calls</TableHead>
-                        <TableHead>Status</TableHead>
-                        <TableHead>Expires</TableHead>
-                        <TableHead className="text-right">Action</TableHead>
+                        <TableHead>{t('security.colKey')}</TableHead>
+                        <TableHead>{t('developers.colScopes')}</TableHead>
+                        <TableHead>{t('security.colApiCalls')}</TableHead>
+                        <TableHead>{t('common.status')}</TableHead>
+                        <TableHead>{t('developers.colExpires')}</TableHead>
+                        <TableHead className="text-end">{t('common.action')}</TableHead>
                       </TableRow>
                     </TableHeader>
                     <TableBody>
@@ -720,20 +730,20 @@ export default function SecurityCenterPage() {
                               variant={k.status === 'ACTIVE' ? 'success' : 'destructive'}
                               className="font-mono text-[10px]"
                             >
-                              {k.status}
+                              {tEnum('statuses', k.status)}
                             </Badge>
                           </TableCell>
                           <TableCell className="font-mono text-xs text-[#66635C] tabular-nums">
                             {formatDate(k.expiresAt)}
                           </TableCell>
-                          <TableCell className="text-right">
+                          <TableCell className="text-end">
                             {k.status === 'ACTIVE' && can('api_keys:revoke') && (
                               <Button
                                 size="icon"
                                 variant="ghost"
                                 className="h-8 w-8 text-[#716E67] hover:text-[#B91C1C]"
                                 onClick={() => revokeKeyMutation.mutate(k.id)}
-                                aria-label={`Revoke ${k.name}`}
+                                aria-label={t('developers.revokeAria', { name: k.name })}
                               >
                                 <Trash2 className="h-3.5 w-3.5" />
                               </Button>
@@ -754,10 +764,10 @@ export default function SecurityCenterPage() {
                   <Table>
                     <TableHeader>
                       <TableRow>
-                        <TableHead>Action</TableHead>
-                        <TableHead>Actor</TableHead>
-                        <TableHead>Details</TableHead>
-                        <TableHead>Time</TableHead>
+                        <TableHead>{t('common.action')}</TableHead>
+                        <TableHead>{t('security.colActor')}</TableHead>
+                        <TableHead>{t('security.colDetails')}</TableHead>
+                        <TableHead>{t('common.time')}</TableHead>
                       </TableRow>
                     </TableHeader>
                     <TableBody>
@@ -790,12 +800,12 @@ export default function SecurityCenterPage() {
                   <Table>
                     <TableHeader>
                       <TableRow>
-                        <TableHead>Tool</TableHead>
-                        <TableHead>Outcome</TableHead>
-                        <TableHead>Actor</TableHead>
-                        <TableHead>Risk / Redactions</TableHead>
-                        <TableHead>Summary</TableHead>
-                        <TableHead>Time</TableHead>
+                        <TableHead>{t('aiAgents.colTool')}</TableHead>
+                        <TableHead>{t('security.colOutcome')}</TableHead>
+                        <TableHead>{t('security.colActor')}</TableHead>
+                        <TableHead>{t('security.colRiskRedactions')}</TableHead>
+                        <TableHead>{t('common.summary')}</TableHead>
+                        <TableHead>{t('common.time')}</TableHead>
                       </TableRow>
                     </TableHeader>
                     <TableBody>
@@ -815,14 +825,17 @@ export default function SecurityCenterPage() {
                               }
                               className="font-mono text-[10px]"
                             >
-                              {m.outcome}
+                              {tEnum('outcomes', m.outcome)}
                             </Badge>
                           </TableCell>
                           <TableCell className="font-mono text-xs text-[#3B3A36]">
                             {m.actorEmail}
                           </TableCell>
                           <TableCell className="font-mono text-xs tabular-nums">
-                            risk:{m.injectionRiskScore} · redact:{m.redactionCount}
+                            {t('security.riskRedactionsCell', {
+                              risk: m.injectionRiskScore,
+                              redactions: m.redactionCount,
+                            })}
                           </TableCell>
                           <TableCell className="text-xs text-[#57554F] max-w-xs truncate">
                             {m.resultSummary}
@@ -842,10 +855,10 @@ export default function SecurityCenterPage() {
             <TabsContent value="audit" className="space-y-3">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div className="relative max-w-sm flex-1">
-                  <Search className="h-4 w-4 text-[#716E67] absolute left-3 top-2.5" />
+                  <Search className="h-4 w-4 text-[#716E67] absolute start-3 top-2.5" />
                   <Input
-                    className="pl-9"
-                    placeholder="Filter audit logs by action or actor..."
+                    className="ps-9"
+                    placeholder={t('security.auditFilterPlaceholder')}
                     value={auditSearch}
                     onChange={(e) => setAuditSearch(e.target.value)}
                   />
@@ -875,11 +888,11 @@ export default function SecurityCenterPage() {
                     <TableHeader>
                       <TableRow>
                         <TableHead>#</TableHead>
-                        <TableHead>Action</TableHead>
-                        <TableHead>Actor</TableHead>
-                        <TableHead>Outcome</TableHead>
-                        <TableHead>SHA-256 Chain Hash</TableHead>
-                        <TableHead>Time</TableHead>
+                        <TableHead>{t('common.action')}</TableHead>
+                        <TableHead>{t('security.colActor')}</TableHead>
+                        <TableHead>{t('security.colOutcome')}</TableHead>
+                        <TableHead>{t('security.colChainHash')}</TableHead>
+                        <TableHead>{t('common.time')}</TableHead>
                       </TableRow>
                     </TableHeader>
                     <TableBody>
@@ -905,7 +918,7 @@ export default function SecurityCenterPage() {
                               }
                               className="font-mono text-[10px]"
                             >
-                              {row.outcome}
+                              {tEnum('outcomes', row.outcome)}
                             </Badge>
                           </TableCell>
                           <TableCell className="font-mono text-[11px] text-[#66635C]">
@@ -927,7 +940,7 @@ export default function SecurityCenterPage() {
               {createdWhSecret && (
                 <div className="rounded-md border border-[#BCE5D1] bg-[#ECF8F2] p-3.5 text-xs space-y-1">
                   <p className="font-semibold text-[#126645]">
-                    One-Time HMAC-SHA256 Signing Secret (verify via X-SocialGuard-Signature):
+                    {t('security.webhookSecretBanner')}
                   </p>
                   <code className="block font-mono text-[#141413] break-all">{createdWhSecret}</code>
                 </div>
@@ -944,14 +957,14 @@ export default function SecurityCenterPage() {
                       className="flex flex-col sm:flex-row gap-2.5"
                     >
                       <Input
-                        placeholder="SIEM / Slack Alert Sink"
+                        placeholder={t('security.webhookNamePlaceholder')}
                         value={whName}
                         onChange={(e) => setWhName(e.target.value)}
                         required
                         className="sm:w-56"
                       />
                       <Input
-                        placeholder="https://siem.example.com/hooks/socialguard (HTTPS only, SSRF-guarded)"
+                        placeholder={t('security.webhookUrlPlaceholder')}
                         value={whUrl}
                         onChange={(e) => setWhUrl(e.target.value)}
                         required
@@ -959,7 +972,7 @@ export default function SecurityCenterPage() {
                         className="flex-1 font-mono text-xs"
                       />
                       <Button type="submit" disabled={createWebhookMutation.isPending}>
-                        <Plus className="h-3.5 w-3.5" /> Add Webhook
+                        <Plus className="h-3.5 w-3.5" /> {t('security.addWebhookBtn')}
                       </Button>
                     </form>
                   </CardContent>
@@ -971,18 +984,18 @@ export default function SecurityCenterPage() {
                   {(webhooksQuery.data?.webhooks.length ?? 0) === 0 ? (
                     <div className="p-6">
                       <EmptyState
-                        title="No SIEM webhooks configured"
-                        description="Register an HTTPS endpoint to receive HMAC-SHA256 signed CRITICAL/HIGH security alerts."
+                        title={t('security.emptyWebhooksTitle')}
+                        description={t('security.emptyWebhooksDesc')}
                       />
                     </div>
                   ) : (
                     <Table>
                       <TableHeader>
                         <TableRow>
-                          <TableHead>Name</TableHead>
-                          <TableHead>HTTPS Endpoint</TableHead>
-                          <TableHead>Last Delivery</TableHead>
-                          <TableHead className="text-right">Actions</TableHead>
+                          <TableHead>{t('common.name')}</TableHead>
+                          <TableHead>{t('security.colHttpsEndpoint')}</TableHead>
+                          <TableHead>{t('security.colLastDelivery')}</TableHead>
+                          <TableHead className="text-end">{t('common.actions')}</TableHead>
                         </TableRow>
                       </TableHeader>
                       <TableBody>
@@ -994,10 +1007,13 @@ export default function SecurityCenterPage() {
                             </TableCell>
                             <TableCell className="font-mono text-xs text-[#66635C]">
                               {w.lastDeliveredAt
-                                ? `HTTP ${w.lastStatusCode ?? 0} · ${formatDateTime(w.lastDeliveredAt)}`
-                                : 'Never'}
+                                ? t('security.httpDelivery', {
+                                    code: w.lastStatusCode ?? 0,
+                                    time: formatDateTime(w.lastDeliveredAt),
+                                  })
+                                : t('common.never')}
                             </TableCell>
-                            <TableCell className="text-right">
+                            <TableCell className="text-end">
                               {can('security:manage') && (
                                 <div className="flex justify-end gap-1.5">
                                   <Button
@@ -1005,14 +1021,14 @@ export default function SecurityCenterPage() {
                                     variant="outline"
                                     onClick={() => testWebhookMutation.mutate(w.id)}
                                   >
-                                    <Send className="h-3 w-3" /> Test
+                                    <Send className="h-3 w-3" /> {t('common.test')}
                                   </Button>
                                   <Button
                                     size="icon"
                                     variant="ghost"
                                     className="h-8 w-8 text-[#716E67] hover:text-[#B91C1C]"
                                     onClick={() => deleteWebhookMutation.mutate(w.id)}
-                                    aria-label={`Delete ${w.name}`}
+                                    aria-label={t('security.deleteWebhookAria', { name: w.name })}
                                   >
                                     <Trash2 className="h-3.5 w-3.5" />
                                   </Button>

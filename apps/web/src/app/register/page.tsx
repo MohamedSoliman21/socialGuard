@@ -8,6 +8,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { registerSchema } from '@socialguard/shared';
 import type { z } from 'zod';
 import { Check, ShieldCheck, UserPlus } from 'lucide-react';
+import type { TranslationKey } from '@/lib/i18n';
 import { apiFetch } from '@/lib/api-client';
 import { usePreferences, useToast } from '@/components/providers';
 import { SocialGuardLogo } from '@/components/brand-logo';
@@ -19,11 +20,11 @@ import { cn } from '@/lib/utils';
 
 type RegisterFormValues = z.infer<typeof registerSchema>;
 
-const PROVISIONING_STEPS = [
-  'Dedicated UUID tenant namespace bound through TenantScope',
-  'Organization Owner RBAC policy initialized on server',
-  'Genesis SHA-256 audit log entry recorded automatically',
-  'Human-in-the-loop AI draft approval gate enabled by default',
+const PROVISIONING_KEYS: TranslationKey[] = [
+  'auth.provisioning.p1',
+  'auth.provisioning.p2',
+  'auth.provisioning.p3',
+  'auth.provisioning.p4',
 ];
 
 export default function RegisterPage() {
@@ -44,11 +45,11 @@ export default function RegisterPage() {
 
   const pw = watch('password') || '';
   const checks = [
-    { label: '12+ chars', ok: pw.length >= 12 },
-    { label: 'Uppercase', ok: /[A-Z]/.test(pw) },
-    { label: 'Lowercase', ok: /[a-z]/.test(pw) },
-    { label: 'Number', ok: /[0-9]/.test(pw) },
-    { label: 'Symbol', ok: /[^A-Za-z0-9]/.test(pw) },
+    { label: t('auth.pwChecks.length'), ok: pw.length >= 12 },
+    { label: t('auth.pwChecks.upper'), ok: /[A-Z]/.test(pw) },
+    { label: t('auth.pwChecks.lower'), ok: /[a-z]/.test(pw) },
+    { label: t('auth.pwChecks.number'), ok: /[0-9]/.test(pw) },
+    { label: t('auth.pwChecks.symbol'), ok: /[^A-Za-z0-9]/.test(pw) },
   ];
   const passedCount = checks.filter((c) => c.ok).length;
 
@@ -57,21 +58,21 @@ export default function RegisterPage() {
     try {
       await apiFetch('/api/auth/register', { method: 'POST', json: values });
       toast({
-        title: 'Organization workspace provisioned',
-        description: 'You have been assigned the Organization Owner role.',
+        title: t('auth.toastOrgProvisioned'),
+        description: t('auth.toastOrgProvisionedDesc'),
         variant: 'success',
       });
       router.push('/dashboard');
       router.refresh();
     } catch (err) {
-      setServerError(err instanceof Error ? err.message : 'Registration failed');
+      setServerError(err instanceof Error ? err.message : t('auth.registrationFailed'));
     }
   };
 
   return (
     <div className="min-h-screen grid lg:grid-cols-12 bg-[#F7F6F3]">
       {/* Left Architectural Panel */}
-      <aside className="hidden lg:flex lg:col-span-5 flex-col justify-between bg-[#151615] text-[#F5F4F0] p-10 border-r border-[#262826] architectural-grid-dark">
+      <aside className="hidden lg:flex lg:col-span-5 flex-col justify-between bg-[#151615] text-[#F5F4F0] p-10 border-e border-[#262826] architectural-grid-dark">
         <div>
           <Link href="/" className="inline-flex">
             <SocialGuardLogo variant="dark" markSize={32} showTag />
@@ -79,24 +80,23 @@ export default function RegisterPage() {
 
           <div className="mt-14 space-y-4">
             <p className="font-mono text-[11px] uppercase tracking-[0.08em] text-[#5EEAD4]">
-              New Tenant Provisioning
+              {t('auth.registerPanelEyebrow')}
             </p>
             <h1 className="text-[28px] font-semibold leading-[1.18] tracking-[-0.025em] text-[#F5F4F0]">
-              Launch an isolated workspace in seconds.
+              {t('auth.registerPanelTitle')}
             </h1>
             <p className="text-[13px] leading-relaxed text-[#A8A69F] max-w-md">
-              SocialGuard provisions a clean, isolated tenant boundary with encrypted social token
-              storage, role-based access control, and cryptographic audit trails from request one.
+              {t('auth.registerPanelDesc')}
             </p>
           </div>
 
           <ul className="mt-8 space-y-3">
-            {PROVISIONING_STEPS.map((item) => (
-              <li key={item} className="flex items-start gap-2.5 text-xs text-[#C8C6BE]">
+            {PROVISIONING_KEYS.map((key) => (
+              <li key={key} className="flex items-start gap-2.5 text-xs text-[#C8C6BE]">
                 <span className="mt-0.5 flex h-4 w-4 shrink-0 items-center justify-center rounded border border-[#25443A] bg-[#132922] text-[#34D399]">
                   <Check className="h-2.5 w-2.5" />
                 </span>
-                <span>{item}</span>
+                <span>{t(key)}</span>
               </li>
             ))}
           </ul>
@@ -104,16 +104,13 @@ export default function RegisterPage() {
 
         <div className="rounded-md border border-[#272927] bg-[#1B1D1C] p-4 flex items-start gap-3">
           <ShieldCheck className="h-4 w-4 text-[#34D399] mt-0.5 shrink-0" />
-          <p className="text-[11px] leading-relaxed text-[#9A968D]">
-            Passwords are hashed using <span className="font-mono text-[#D6D3CB]">scrypt</span>{' '}
-            with unique per-user salts and never leave the Express security boundary.
-          </p>
+          <p className="text-[11px] leading-relaxed text-[#9A968D]">{t('auth.scryptNote')}</p>
         </div>
       </aside>
 
       {/* Right Registration Panel */}
       <main className="lg:col-span-7 flex flex-col justify-center px-4 sm:px-8 py-10 relative">
-        <div className="absolute right-4 top-4 sm:right-6 sm:top-6">
+        <div className="absolute end-4 top-4 sm:end-6 sm:top-6">
           <PreferencesControls />
         </div>
         <div className="mx-auto w-full max-w-[440px] space-y-5">
@@ -138,7 +135,11 @@ export default function RegisterPage() {
               <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
                 <div className="space-y-1.5">
                   <Label htmlFor="name">{t('auth.fullName')}</Label>
-                  <Input id="name" placeholder="Jane Doe" {...register('name')} />
+                  <Input
+                    id="name"
+                    placeholder={t('auth.fullNamePlaceholder')}
+                    {...register('name')}
+                  />
                   {errors.name && <p className="text-xs text-[#B91C1C]">{errors.name.message}</p>}
                 </div>
 
@@ -146,7 +147,7 @@ export default function RegisterPage() {
                   <Label htmlFor="organizationName">{t('auth.orgName')}</Label>
                   <Input
                     id="organizationName"
-                    placeholder="Acme Security Corp"
+                    placeholder={t('auth.orgNamePlaceholder')}
                     {...register('organizationName')}
                   />
                   {errors.organizationName && (
@@ -165,10 +166,9 @@ export default function RegisterPage() {
                   <Input
                     id="password"
                     type="password"
-                    placeholder="Min 12 chars, mixed case, number & symbol"
+                    placeholder={t('auth.strongPasswordPlaceholder')}
                     {...register('password')}
                   />
-                  {/* Strength bar */}
                   <div className="grid grid-cols-5 gap-1 pt-1">
                     {Array.from({ length: 5 }).map((_, i) => (
                       <div
@@ -207,7 +207,7 @@ export default function RegisterPage() {
 
                 <Button type="submit" className="w-full" disabled={isSubmitting}>
                   <UserPlus className="h-4 w-4" />
-                  {isSubmitting ? 'Provisioning workspace...' : t('auth.createWorkspaceBtn')}
+                  {isSubmitting ? t('auth.provisioningBtn') : t('auth.createWorkspaceBtn')}
                 </Button>
               </form>
 

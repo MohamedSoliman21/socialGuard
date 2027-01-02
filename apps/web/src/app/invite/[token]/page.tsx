@@ -6,8 +6,9 @@ import { useRouter } from 'next/navigation';
 import { useQuery } from '@tanstack/react-query';
 import { CheckCircle2 } from 'lucide-react';
 import { apiFetch } from '@/lib/api-client';
-import { useToast } from '@/components/providers';
+import { usePreferences, useToast } from '@/components/providers';
 import { SocialGuardLogo } from '@/components/brand-logo';
+import { PreferencesControls } from '@/components/preferences-controls';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input, Label } from '@/components/ui/input';
@@ -31,6 +32,7 @@ export default function AcceptInvitePage({
   const { token } = use(params);
   const router = useRouter();
   const { toast } = useToast();
+  const { t, tEnum } = usePreferences();
 
   const [name, setName] = useState('');
   const [password, setPassword] = useState('');
@@ -57,27 +59,30 @@ export default function AcceptInvitePage({
         },
       });
       toast({
-        title: 'Invitation accepted',
-        description: `Welcome to ${data?.invitation.organizationName}!`,
+        title: t('auth.inviteAcceptedToast'),
+        description: t('auth.inviteWelcomeToast', { org: data?.invitation.organizationName ?? '' }),
         variant: 'success',
       });
       router.push('/dashboard');
     } catch (err) {
-      setErrorMsg(err instanceof Error ? err.message : 'Unable to accept invitation');
+      setErrorMsg(err instanceof Error ? err.message : t('auth.inviteError'));
     } finally {
       setSubmitting(false);
     }
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-[#F7F6F3] px-4 py-12 architectural-grid-light">
+    <div className="min-h-screen flex items-center justify-center bg-[#F7F6F3] px-4 py-12 architectural-grid-light relative">
+      <div className="absolute end-4 top-4 sm:end-6 sm:top-6">
+        <PreferencesControls />
+      </div>
       <div className="w-full max-w-md space-y-5">
         <div className="flex flex-col items-center gap-2">
           <Link href="/">
             <SocialGuardLogo markSize={32} />
           </Link>
           <p className="font-mono text-[11px] uppercase tracking-[0.06em] text-[#716E67]">
-            Organization Invitation
+            {t('auth.inviteTitle')}
           </p>
         </div>
 
@@ -85,18 +90,18 @@ export default function AcceptInvitePage({
           <CardHeader>
             <CardTitle>
               {isLoading
-                ? 'Validating invitation token...'
+                ? t('auth.inviteValidating')
                 : isError
-                  ? 'Invitation Invalid or Expired'
-                  : `Join ${data?.invitation.organizationName}`}
+                  ? t('auth.inviteInvalid')
+                  : t('auth.inviteJoin', { org: data?.invitation.organizationName ?? '' })}
             </CardTitle>
             {data && (
               <CardDescription className="flex flex-wrap items-center gap-1.5 pt-0.5">
-                <span>Invited email:</span>
+                <span>{t('auth.inviteEmailLabel')}</span>
                 <span className="font-mono text-[#141413]">{data.invitation.email}</span>
-                <span>· Role:</span>
+                <span>· {t('auth.inviteRoleLabel')}</span>
                 <Badge variant="default" className="font-mono">
-                  {data.invitation.role}
+                  {tEnum('roles', data.invitation.role)}
                 </Badge>
               </CardDescription>
             )}
@@ -105,10 +110,10 @@ export default function AcceptInvitePage({
             {isError && (
               <div className="space-y-4">
                 <p className="text-sm text-[#B91C1C]">
-                  {error instanceof Error ? error.message : 'This invitation link cannot be used.'}
+                  {error instanceof Error ? error.message : t('auth.inviteCannotUse')}
                 </p>
                 <Button asChild variant="outline" className="w-full">
-                  <Link href="/login">Return to Sign In</Link>
+                  <Link href="/login">{t('auth.inviteReturnLogin')}</Link>
                 </Button>
               </div>
             )}
@@ -124,7 +129,7 @@ export default function AcceptInvitePage({
                 {data.invitation.requiresRegistration ? (
                   <>
                     <div className="space-y-1.5">
-                      <Label htmlFor="invite-name">Your Full Name</Label>
+                      <Label htmlFor="invite-name">{t('auth.inviteYourName')}</Label>
                       <Input
                         id="invite-name"
                         required
@@ -134,13 +139,13 @@ export default function AcceptInvitePage({
                       />
                     </div>
                     <div className="space-y-1.5">
-                      <Label htmlFor="invite-password">Set Strong Password</Label>
+                      <Label htmlFor="invite-password">{t('auth.inviteSetPassword')}</Label>
                       <Input
                         id="invite-password"
                         type="password"
                         required
                         minLength={12}
-                        placeholder="Min 12 chars, upper, lower, number, symbol"
+                        placeholder={t('auth.strongPasswordPlaceholder')}
                         value={password}
                         onChange={(e) => setPassword(e.target.value)}
                       />
@@ -148,15 +153,13 @@ export default function AcceptInvitePage({
                   </>
                 ) : (
                   <p className="text-xs text-[#57554F] bg-[#FAF9F6] rounded-md p-3 border border-[#E5E2DC] leading-relaxed">
-                    An account already exists for{' '}
-                    <strong className="text-[#141413] font-mono">{data.invitation.email}</strong>.
-                    Sign in with that email first, then click Accept below to verify ownership.
+                    {t('auth.inviteExistingNotice', { email: data.invitation.email })}
                   </p>
                 )}
 
                 <Button type="submit" className="w-full" disabled={submitting}>
                   <CheckCircle2 className="h-4 w-4" />
-                  {submitting ? 'Joining organization...' : 'Accept Invitation'}
+                  {submitting ? t('auth.inviteAccepting') : t('auth.inviteAcceptBtn')}
                 </Button>
               </form>
             )}

@@ -55,7 +55,7 @@ export default function SettingsPage() {
   const router = useRouter();
   const queryClient = useQueryClient();
   const { toast } = useToast();
-  const { t } = usePreferences();
+  const { t, tEnum } = usePreferences();
   const { session, can } = useSession();
 
   const [orgNameDraft, setOrgNameDraft] = useState<string | null>(null);
@@ -114,13 +114,13 @@ export default function SettingsPage() {
       }),
     onSuccess: (res) => {
       toast({
-        title: `Connection verified (${res.latencyMs ?? 0}ms)`,
-        description: `${byokProvider} responded cleanly.`,
+        title: t('settings.toastConnectionOk', { ms: res.latencyMs ?? 0 }),
+        description: t('settings.toastConnectionOkDesc', { provider: byokProvider }),
         variant: 'success',
       });
     },
     onError: (err: Error) => {
-      toast({ title: 'Connection test failed', description: err.message, variant: 'error' });
+      toast({ title: t('settings.toastConnectionFail'), description: err.message, variant: 'error' });
     },
   });
 
@@ -132,7 +132,7 @@ export default function SettingsPage() {
       setRecoveryCodes(null);
     },
     onError: (err: Error) => {
-      toast({ title: 'MFA setup failed', description: err.message, variant: 'error' });
+      toast({ title: t('settings.toastMfaSetupFail'), description: err.message, variant: 'error' });
     },
   });
 
@@ -147,10 +147,10 @@ export default function SettingsPage() {
       setMfaCode('');
       setRecoveryCodes(res.recoveryCodes);
       queryClient.invalidateQueries({ queryKey: ['mfa-status'] });
-      toast({ title: 'TOTP MFA enabled', variant: 'success' });
+      toast({ title: t('settings.toastMfaEnabled'), variant: 'success' });
     },
     onError: (err: Error) => {
-      toast({ title: 'Verification failed', description: err.message, variant: 'error' });
+      toast({ title: t('settings.toastVerifyFail'), description: err.message, variant: 'error' });
     },
   });
 
@@ -161,10 +161,10 @@ export default function SettingsPage() {
       setMfaCode('');
       setRecoveryCodes(null);
       queryClient.invalidateQueries({ queryKey: ['mfa-status'] });
-      toast({ title: 'TOTP MFA disabled', variant: 'default' });
+      toast({ title: t('settings.toastMfaDisabled'), variant: 'default' });
     },
     onError: (err: Error) => {
-      toast({ title: 'Could not disable MFA', description: err.message, variant: 'error' });
+      toast({ title: t('settings.toastMfaDisableFail'), description: err.message, variant: 'error' });
     },
   });
 
@@ -182,13 +182,13 @@ export default function SettingsPage() {
       setByokApiKey('');
       queryClient.invalidateQueries({ queryKey: ['ai-provider'] });
       toast({
-        title: 'AI provider key saved',
-        description: 'Encrypted at rest via AES-256-GCM and scoped to this organization.',
+        title: t('settings.toastByokSaved'),
+        description: t('settings.toastByokSavedDesc'),
         variant: 'success',
       });
     },
     onError: (err: Error) => {
-      toast({ title: 'Could not save AI key', description: err.message, variant: 'error' });
+      toast({ title: t('settings.toastByokFail'), description: err.message, variant: 'error' });
     },
   });
 
@@ -196,10 +196,10 @@ export default function SettingsPage() {
     mutationFn: () => apiFetch('/api/v1/ai/provider', { method: 'DELETE' }),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['ai-provider'] });
-      toast({ title: 'BYOK provider key removed', variant: 'default' });
+      toast({ title: t('settings.toastByokRemoved'), variant: 'default' });
     },
     onError: (err: Error) => {
-      toast({ title: 'Removal failed', description: err.message, variant: 'error' });
+      toast({ title: t('settings.toastRemovalFail'), description: err.message, variant: 'error' });
     },
   });
 
@@ -217,10 +217,10 @@ export default function SettingsPage() {
       }),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['auth-session'] });
-      toast({ title: 'Organization security policy updated', variant: 'success' });
+      toast({ title: t('settings.toastPolicyUpdated'), variant: 'success' });
     },
     onError: (err: Error) => {
-      toast({ title: 'Update failed', description: err.message, variant: 'error' });
+      toast({ title: t('settings.toastUpdateFail'), description: err.message, variant: 'error' });
     },
   });
 
@@ -235,13 +235,13 @@ export default function SettingsPage() {
       setNewPassword('');
       queryClient.invalidateQueries({ queryKey: ['my-sessions'] });
       toast({
-        title: 'Password changed',
-        description: 'All other active sessions have been revoked.',
+        title: t('settings.toastPasswordChanged'),
+        description: t('settings.toastPasswordChangedDesc'),
         variant: 'success',
       });
     },
     onError: (err: Error) => {
-      toast({ title: 'Password update failed', description: err.message, variant: 'error' });
+      toast({ title: t('settings.toastPasswordFail'), description: err.message, variant: 'error' });
     },
   });
 
@@ -249,7 +249,7 @@ export default function SettingsPage() {
     mutationFn: (id: string) => apiFetch(`/api/v1/sessions/${id}`, { method: 'DELETE' }),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['my-sessions'] });
-      toast({ title: 'Session revoked', variant: 'default' });
+      toast({ title: t('settings.toastSessionRevoked'), variant: 'default' });
     },
   });
 
@@ -257,11 +257,11 @@ export default function SettingsPage() {
     mutationFn: () => apiFetch('/api/v1/organizations/current', { method: 'DELETE' }),
     onSuccess: () => {
       queryClient.clear();
-      toast({ title: 'Organization deleted permanently', variant: 'default' });
+      toast({ title: t('settings.toastOrgDeleted'), variant: 'default' });
       router.push('/login');
     },
     onError: (err: Error) => {
-      toast({ title: 'Delete failed', description: err.message, variant: 'error' });
+      toast({ title: t('settings.toastDeleteFail'), description: err.message, variant: 'error' });
     },
   });
 
@@ -282,17 +282,14 @@ export default function SettingsPage() {
         <CardHeader className="border-b border-[#EFECE6] pb-4">
           <CardTitle className="flex items-center gap-2">
             <ShieldCheck className="h-4 w-4 text-[#0F5C4D]" />
-            Organization Security Policy
+            {t('settings.orgPolicyTitle')}
           </CardTitle>
-          <CardDescription>
-            Editable by Administrators and Organization Owners. Changes are recorded in the audit
-            chain.
-          </CardDescription>
+          <CardDescription>{t('settings.orgPolicyDesc')}</CardDescription>
         </CardHeader>
         <CardContent className="pt-5 space-y-5">
           <div className="grid sm:grid-cols-2 gap-4">
             <div className="space-y-1.5">
-              <Label htmlFor="settings-org-name">Organization Name</Label>
+              <Label htmlFor="settings-org-name">{t('settings.orgNameLabel')}</Label>
               <Input
                 id="settings-org-name"
                 value={orgName}
@@ -301,7 +298,7 @@ export default function SettingsPage() {
               />
             </div>
             <div className="space-y-1.5">
-              <Label htmlFor="settings-max-days">Max API Key Lifetime (Days)</Label>
+              <Label htmlFor="settings-max-days">{t('settings.maxKeyDaysLabel')}</Label>
               <Input
                 id="settings-max-days"
                 type="number"
@@ -317,18 +314,17 @@ export default function SettingsPage() {
           <div className="flex items-center justify-between gap-4 rounded-md border border-[#E5E2DC] bg-[#FAF9F6] p-4">
             <div>
               <p className="text-[13px] font-medium text-[#141413]">
-                Require Human Approval for AI Draft Posts
+                {t('settings.requireApprovalTitle')}
               </p>
               <p className="text-xs text-[#66635C] mt-0.5 leading-relaxed">
-                When enabled, MCP <code className="font-mono">create_draft_post</code> calls are
-                queued for Admin/Owner review before creating records.
+                {t('settings.requireApprovalDesc')}
               </p>
             </div>
             <Switch
               checked={requireAiApproval}
               onCheckedChange={setRequireAiApprovalDraft}
               disabled={!can('org:update')}
-              aria-label="Require human approval for AI drafts"
+              aria-label={t('settings.requireApprovalAria')}
             />
           </div>
 
@@ -338,7 +334,7 @@ export default function SettingsPage() {
               disabled={updateOrgMutation.isPending}
             >
               <Save className="h-4 w-4" />
-              {updateOrgMutation.isPending ? 'Saving...' : 'Save Security Policy'}
+              {updateOrgMutation.isPending ? t('common.saving') : t('settings.savePolicyBtn')}
             </Button>
           )}
         </CardContent>
@@ -351,21 +347,19 @@ export default function SettingsPage() {
             <div>
               <CardTitle className="flex items-center gap-2">
                 <Cpu className="h-4 w-4 text-[#0F5C4D]" />
-                AI Provider (BYOK — Bring Your Own Key)
+                {t('settings.byokTitle')}
               </CardTitle>
-              <CardDescription>
-                Connect your organization&apos;s Gemini, OpenAI, or Anthropic API key to power
-                live AI post suggestions. Keys are AES-256-GCM encrypted and never returned to
-                browsers.
-              </CardDescription>
+              <CardDescription>{t('settings.byokDesc')}</CardDescription>
             </div>
             <Badge
               variant={aiProviderQuery.data?.configured ? 'success' : 'secondary'}
               className="font-mono text-[10px]"
             >
               {aiProviderQuery.data?.configured
-                ? `ACTIVE · ${aiProviderQuery.data.config?.provider.toUpperCase()}`
-                : 'LOCAL HEURISTIC'}
+                ? t('settings.byokActiveBadge', {
+                    provider: aiProviderQuery.data.config?.provider.toUpperCase() ?? '',
+                  })
+                : t('settings.byokLocalBadge')}
             </Badge>
           </div>
         </CardHeader>
@@ -374,13 +368,17 @@ export default function SettingsPage() {
             <div className="flex flex-wrap items-center justify-between gap-3 rounded-md border border-[#BCE5D1] bg-[#ECF8F2] px-4 py-3 text-xs">
               <div className="space-y-0.5">
                 <p className="font-semibold text-[#126645]">
-                  Encrypted Key Stored ({aiProviderQuery.data.config.provider} ·{' '}
-                  <span className="font-mono">{aiProviderQuery.data.config.model}</span>)
+                  {t('settings.byokStoredTitle', {
+                    provider: aiProviderQuery.data.config.provider,
+                    model: aiProviderQuery.data.config.model,
+                  })}
                 </p>
                 <p className="font-mono text-[11px] text-[#3B6E5C]">
-                  Key: {aiProviderQuery.data.config.keyPrefix}••••••••
-                  {aiProviderQuery.data.config.keyLastFour} · Updated{' '}
-                  {formatDateTime(aiProviderQuery.data.config.updatedAt)}
+                  {t('settings.byokStoredSub', {
+                    prefix: aiProviderQuery.data.config.keyPrefix,
+                    lastFour: aiProviderQuery.data.config.keyLastFour,
+                    updated: formatDateTime(aiProviderQuery.data.config.updatedAt),
+                  })}
                 </p>
               </div>
               {can('org:update') && (
@@ -393,7 +391,7 @@ export default function SettingsPage() {
                   onClick={() => removeByokMutation.mutate()}
                 >
                   <Trash2 className="h-3.5 w-3.5 text-[#B91C1C]" />
-                  Remove Key
+                  {t('settings.removeKeyBtn')}
                 </Button>
               )}
             </div>
@@ -409,7 +407,7 @@ export default function SettingsPage() {
             >
               <div className="grid sm:grid-cols-2 gap-4">
                 <div className="space-y-1.5">
-                  <Label htmlFor="byok-provider">LLM Provider</Label>
+                  <Label htmlFor="byok-provider">{t('settings.llmProviderLabel')}</Label>
                   <SelectNative
                     id="byok-provider"
                     value={byokProvider}
@@ -419,13 +417,13 @@ export default function SettingsPage() {
                       setByokModel(DEFAULT_LLM_MODELS[next]);
                     }}
                   >
-                    <option value="gemini">Google Gemini</option>
-                    <option value="openai">OpenAI</option>
-                    <option value="anthropic">Anthropic Claude</option>
+                    <option value="gemini">{t('settings.providerGemini')}</option>
+                    <option value="openai">{t('settings.providerOpenai')}</option>
+                    <option value="anthropic">{t('settings.providerAnthropic')}</option>
                   </SelectNative>
                 </div>
                 <div className="space-y-1.5">
-                  <Label htmlFor="byok-model">Model</Label>
+                  <Label htmlFor="byok-model">{t('settings.modelLabel')}</Label>
                   <Input
                     id="byok-model"
                     value={byokModel}
@@ -437,7 +435,7 @@ export default function SettingsPage() {
               </div>
 
               <div className="space-y-1.5">
-                <Label htmlFor="byok-api-key">Provider API Key</Label>
+                <Label htmlFor="byok-api-key">{t('settings.providerKeyLabel')}</Label>
                 <Input
                   id="byok-api-key"
                   type="password"
@@ -463,10 +461,10 @@ export default function SettingsPage() {
                 >
                   <Save className="h-4 w-4" />
                   {saveByokMutation.isPending
-                    ? 'Encrypting & Saving...'
+                    ? t('settings.encryptingSaving')
                     : aiProviderQuery.data?.configured
-                      ? 'Replace Encrypted API Key'
-                      : 'Save Encrypted API Key'}
+                      ? t('settings.replaceKeyBtn')
+                      : t('settings.saveKeyBtn')}
                 </Button>
                 <Button
                   type="button"
@@ -475,20 +473,22 @@ export default function SettingsPage() {
                   onClick={() => testByokMutation.mutate()}
                 >
                   <CheckCircle2 className="h-4 w-4 text-[#0F5C4D]" />
-                  {testByokMutation.isPending ? 'Testing...' : 'Test Connection'}
+                  {testByokMutation.isPending
+                    ? t('settings.testingBtn')
+                    : t('settings.testConnectionBtn')}
                 </Button>
                 {aiProviderQuery.data?.quota && (
-                  <span className="ml-auto font-mono text-[11px] text-[#66635C] tabular-nums">
-                    Daily AI quota: {aiProviderQuery.data.quota.usedToday} /{' '}
-                    {aiProviderQuery.data.quota.dailyLimit}
+                  <span className="ms-auto font-mono text-[11px] text-[#66635C] tabular-nums">
+                    {t('settings.dailyQuota', {
+                      used: aiProviderQuery.data.quota.usedToday,
+                      limit: aiProviderQuery.data.quota.dailyLimit,
+                    })}
                   </span>
                 )}
               </div>
             </form>
           ) : (
-            <p className="text-xs text-[#66635C]">
-              Administrator or Organization Owner role is required to configure BYOK LLM keys.
-            </p>
+            <p className="text-xs text-[#66635C]">{t('settings.byokRoleNotice')}</p>
           )}
         </CardContent>
       </Card>
@@ -500,27 +500,24 @@ export default function SettingsPage() {
             <div>
               <CardTitle className="flex items-center gap-2">
                 <Lock className="h-4 w-4 text-[#0F5C4D]" />
-                Two-Factor Authentication (RFC 6238 TOTP)
+                {t('settings.mfaTitle')}
               </CardTitle>
-              <CardDescription>
-                Protect your account with an authenticator app and one-time SHA-256 hashed recovery
-                codes.
-              </CardDescription>
+              <CardDescription>{t('settings.mfaDesc')}</CardDescription>
             </div>
             <Badge
               variant={mfaQuery.data?.mfaEnabled ? 'success' : 'secondary'}
               className="font-mono text-[10px]"
             >
-              {mfaQuery.data?.mfaEnabled ? 'MFA ENABLED' : 'NOT ENROLLED'}
+              {mfaQuery.data?.mfaEnabled
+                ? t('settings.mfaEnabledBadge')
+                : t('settings.mfaNotEnrolledBadge')}
             </Badge>
           </div>
         </CardHeader>
         <CardContent className="pt-5 space-y-4">
           {recoveryCodes && (
             <div className="rounded-md border border-[#BCE5D1] bg-[#ECF8F2] p-4 space-y-2 text-xs">
-              <p className="font-semibold text-[#126645]">
-                Save these one-time recovery codes now (only SHA-256 hashes are stored):
-              </p>
+              <p className="font-semibold text-[#126645]">{t('settings.recoveryNotice')}</p>
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-1.5 font-mono text-[11px] text-[#141413]">
                 {recoveryCodes.map((c) => (
                   <span key={c} className="rounded bg-white border border-[#BCE5D1] px-2 py-1">
@@ -534,15 +531,13 @@ export default function SettingsPage() {
           {!mfaQuery.data?.mfaEnabled ? (
             mfaSetup ? (
               <div className="space-y-3 rounded-md border border-[#E5E2DC] bg-[#FAF9F6] p-4 text-xs">
-                <p className="font-medium text-[#141413]">
-                  Add this secret to Google Authenticator, 1Password, or Authy:
-                </p>
+                <p className="font-medium text-[#141413]">{t('settings.mfaSetupInstruction')}</p>
                 <code className="block rounded border border-[#E5E2DC] bg-white p-2.5 font-mono text-xs text-[#0F5C4D] break-all">
                   {mfaSetup.secret}
                 </code>
                 <div className="flex flex-wrap gap-2 items-end">
                   <div className="space-y-1">
-                    <Label htmlFor="mfa-code">6-Digit Authenticator Code</Label>
+                    <Label htmlFor="mfa-code">{t('settings.mfaCodeLabel')}</Label>
                     <Input
                       id="mfa-code"
                       value={mfaCode}
@@ -557,7 +552,7 @@ export default function SettingsPage() {
                     disabled={mfaCode.trim().length !== 6 || mfaEnableMutation.isPending}
                     onClick={() => mfaEnableMutation.mutate()}
                   >
-                    Verify & Enable MFA
+                    {t('settings.verifyEnableMfa')}
                   </Button>
                 </div>
               </div>
@@ -569,13 +564,15 @@ export default function SettingsPage() {
                 onClick={() => mfaSetupMutation.mutate()}
               >
                 <Lock className="h-3.5 w-3.5 text-[#0F5C4D]" />
-                {mfaSetupMutation.isPending ? 'Generating secret...' : 'Set Up Authenticator App'}
+                {mfaSetupMutation.isPending
+                  ? t('settings.generatingSecret')
+                  : t('settings.setupMfaBtn')}
               </Button>
             )
           ) : (
             <div className="flex flex-wrap items-end gap-2">
               <div className="space-y-1">
-                <Label htmlFor="mfa-disable-code">Enter 6-digit TOTP code to disable MFA</Label>
+                <Label htmlFor="mfa-disable-code">{t('settings.mfaDisableLabel')}</Label>
                 <Input
                   id="mfa-disable-code"
                   value={mfaCode}
@@ -591,7 +588,7 @@ export default function SettingsPage() {
                 disabled={mfaCode.trim().length !== 6 || mfaDisableMutation.isPending}
                 onClick={() => mfaDisableMutation.mutate()}
               >
-                Disable MFA
+                {t('settings.disableMfaBtn')}
               </Button>
             </div>
           )}
@@ -603,12 +600,9 @@ export default function SettingsPage() {
         <CardHeader className="border-b border-[#EFECE6] pb-4">
           <CardTitle className="flex items-center gap-2">
             <KeyRound className="h-4 w-4 text-[#0F5C4D]" />
-            Change Password
+            {t('settings.changePasswordTitle')}
           </CardTitle>
-          <CardDescription>
-            Updating your password immediately revokes all other sessions and rotates your session
-            cookie.
-          </CardDescription>
+          <CardDescription>{t('settings.changePasswordDesc')}</CardDescription>
         </CardHeader>
         <CardContent className="pt-5">
           <form
@@ -619,7 +613,7 @@ export default function SettingsPage() {
             className="grid sm:grid-cols-2 gap-4"
           >
             <div className="space-y-1.5">
-              <Label htmlFor="cur-pw">Current Password</Label>
+              <Label htmlFor="cur-pw">{t('settings.currentPasswordLabel')}</Label>
               <Input
                 id="cur-pw"
                 type="password"
@@ -629,7 +623,7 @@ export default function SettingsPage() {
               />
             </div>
             <div className="space-y-1.5">
-              <Label htmlFor="new-pw">New Strong Password (12+ chars)</Label>
+              <Label htmlFor="new-pw">{t('settings.newPasswordLabel')}</Label>
               <Input
                 id="new-pw"
                 type="password"
@@ -642,8 +636,8 @@ export default function SettingsPage() {
             <div className="sm:col-span-2">
               <Button type="submit" disabled={changePasswordMutation.isPending}>
                 {changePasswordMutation.isPending
-                  ? 'Updating...'
-                  : 'Update Password & Rotate Sessions'}
+                  ? t('common.updating')
+                  : t('settings.updatePasswordBtn')}
               </Button>
             </div>
           </form>
@@ -655,18 +649,18 @@ export default function SettingsPage() {
         <CardHeader className="border-b border-[#EFECE6] pb-4">
           <CardTitle className="flex items-center gap-2">
             <Monitor className="h-4 w-4 text-[#0F5C4D]" />
-            Your Active Sessions
+            {t('settings.sessionsTitle')}
           </CardTitle>
-          <CardDescription>Database-backed opaque sessions hashed with SHA-256</CardDescription>
+          <CardDescription>{t('settings.sessionsDesc')}</CardDescription>
         </CardHeader>
         <CardContent className="p-0">
           <Table>
             <TableHeader>
               <TableRow>
-                <TableHead>Method</TableHead>
-                <TableHead>IP & User Agent</TableHead>
-                <TableHead>Last Activity</TableHead>
-                <TableHead className="text-right">Action</TableHead>
+                <TableHead>{t('settings.colMethod')}</TableHead>
+                <TableHead>{t('settings.colIpUa')}</TableHead>
+                <TableHead>{t('settings.colLastActivity')}</TableHead>
+                <TableHead className="text-end">{t('common.action')}</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -674,11 +668,11 @@ export default function SettingsPage() {
                 <TableRow key={s.id}>
                   <TableCell>
                     <Badge variant="outline" className="font-mono uppercase text-[10px]">
-                      {s.authMethod}
+                      {tEnum('authMethods', s.authMethod)}
                     </Badge>
                     {s.isCurrent && (
-                      <Badge variant="success" className="ml-1.5 text-[10px]">
-                        Current
+                      <Badge variant="success" className="ms-1.5 text-[10px]">
+                        {t('common.current')}
                       </Badge>
                     )}
                   </TableCell>
@@ -688,14 +682,14 @@ export default function SettingsPage() {
                   <TableCell className="font-mono text-xs text-[#66635C] tabular-nums">
                     {formatDateTime(s.lastActivityAt)}
                   </TableCell>
-                  <TableCell className="text-right">
+                  <TableCell className="text-end">
                     {!s.isCurrent && (
                       <Button
                         size="sm"
                         variant="outline"
                         onClick={() => revokeSessionMutation.mutate(s.id)}
                       >
-                        Revoke
+                        {t('common.revoke')}
                       </Button>
                     )}
                   </TableCell>
@@ -712,17 +706,18 @@ export default function SettingsPage() {
           <CardHeader className="border-b border-[#F3D2D2] pb-4">
             <CardTitle className="text-[#9E1F1F] flex items-center gap-2">
               <AlertTriangle className="h-4 w-4" />
-              Danger Zone — Delete Organization
+              {t('settings.dangerTitle')}
             </CardTitle>
             <CardDescription className="text-[#9E1F1F]/80">
-              Permanently deletes this organization and all tenant-owned posts, accounts, API keys,
-              and analytics. Only Organization Owners can perform this action.
+              {t('settings.dangerDesc')}
             </CardDescription>
           </CardHeader>
           <CardContent className="pt-5 flex flex-col sm:flex-row gap-3 items-start sm:items-end">
             <div className="space-y-1.5 flex-1 w-full">
               <Label htmlFor="delete-confirm" className="text-[#7F1D1D]">
-                Type <strong>{session?.activeOrganization.name}</strong> to confirm
+                {t('settings.deleteConfirmLabel', {
+                  name: session?.activeOrganization.name ?? '',
+                })}
               </Label>
               <Input
                 id="delete-confirm"
@@ -739,7 +734,7 @@ export default function SettingsPage() {
               }
               onClick={() => deleteOrgMutation.mutate()}
             >
-              Delete Organization
+              {t('settings.deleteOrgBtn')}
             </Button>
           </CardContent>
         </Card>

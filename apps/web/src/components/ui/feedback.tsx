@@ -1,7 +1,10 @@
+'use client';
+
 import React from 'react';
 import { AlertTriangle, Inbox, Lock, RefreshCw } from 'lucide-react';
 import { Button } from './button';
 import { cn } from '@/lib/utils';
+import { usePreferences } from '@/components/providers';
 
 export function Skeleton({ className }: { className?: string }) {
   return <div className={cn('animate-pulse rounded bg-[#EAE7E0]', className)} />;
@@ -45,7 +48,7 @@ export function EmptyState({
 }
 
 export function ErrorBanner({
-  title = 'Unable to load data',
+  title,
   message,
   onRetry,
 }: {
@@ -53,19 +56,20 @@ export function ErrorBanner({
   message: string;
   onRetry?: () => void;
 }) {
+  const { t } = usePreferences();
   return (
     <div className="flex items-start justify-between gap-4 rounded-lg border border-[#F0C7C7] bg-[#FDF4F4] p-4 text-[#7F1D1D]">
       <div className="flex items-start gap-3">
         <AlertTriangle className="h-4 w-4 text-[#B91C1C] mt-0.5 shrink-0" />
         <div>
-          <h4 className="text-[13px] font-semibold">{title}</h4>
+          <h4 className="text-[13px] font-semibold">{title ?? t('common.unableToLoad')}</h4>
           <p className="text-xs text-[#9E1F1F] mt-0.5">{message}</p>
         </div>
       </div>
       {onRetry && (
         <Button variant="outline" size="sm" onClick={onRetry} className="shrink-0 bg-white">
           <RefreshCw className="h-3.5 w-3.5" />
-          Retry
+          {t('common.retry')}
         </Button>
       )}
     </div>
@@ -73,17 +77,16 @@ export function ErrorBanner({
 }
 
 export function PermissionNotice({ requiredRole }: { requiredRole: string }) {
+  const { t } = usePreferences();
   return (
     <div className="flex items-start gap-3 rounded-lg border border-[#F0D39A] bg-[#FEF9EE] p-4 text-[#78350F]">
       <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md border border-[#F0D39A] bg-white text-[#B45309]">
         <Lock className="h-4 w-4" />
       </div>
       <div>
-        <h4 className="text-[13px] font-semibold text-[#141413]">Restricted by Server-Side RBAC</h4>
+        <h4 className="text-[13px] font-semibold text-[#141413]">{t('common.rbacTitle')}</h4>
         <p className="text-xs text-[#78350F] mt-0.5 leading-relaxed">
-          Your current organization role does not include permission for this section. Required
-          role: <span className="font-semibold text-[#141413]">{requiredRole}</span>. Access is
-          strictly enforced on the API server.
+          {t('common.rbacBody', { role: requiredRole })}
         </p>
       </div>
     </div>

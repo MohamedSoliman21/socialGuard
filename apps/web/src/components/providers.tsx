@@ -9,6 +9,7 @@ import {
   getLocaleDir,
   translate,
   translateEnum,
+  VALID_LOCALES,
   type EnumCategory,
   type Locale,
   type TranslationKey,
@@ -83,7 +84,7 @@ export function Providers({ children }: { children: React.ReactNode }) {
   const [locale, setLocaleState] = useState<Locale>(() => {
     if (typeof window === 'undefined') return 'en';
     const saved = window.localStorage.getItem('sg_locale');
-    return saved === 'ar' || saved === 'es' ? saved : 'en';
+    return saved && VALID_LOCALES.has(saved) ? (saved as Locale) : 'en';
   });
 
   useEffect(() => {

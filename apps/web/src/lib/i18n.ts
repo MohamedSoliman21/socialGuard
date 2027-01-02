@@ -1,8 +1,13 @@
 import en from '@/messages/en.json';
 import ar from '@/messages/ar.json';
 import es from '@/messages/es.json';
+import fr from '@/messages/fr.json';
+import de from '@/messages/de.json';
+import ja from '@/messages/ja.json';
+import zh from '@/messages/zh.json';
+import ko from '@/messages/ko.json';
 
-export type Locale = 'en' | 'ar' | 'es';
+export type Locale = 'en' | 'ar' | 'es' | 'fr' | 'de' | 'ja' | 'zh' | 'ko';
 
 type NestedKeyOf<T> = {
   [K in keyof T & string]: T[K] extends Record<string, unknown>
@@ -23,12 +28,24 @@ export const LOCALES: Array<{
   { code: 'en', label: 'EN', nativeLabel: 'English', dir: 'ltr' },
   { code: 'ar', label: 'AR', nativeLabel: 'العربية', dir: 'rtl' },
   { code: 'es', label: 'ES', nativeLabel: 'Español', dir: 'ltr' },
+  { code: 'fr', label: 'FR', nativeLabel: 'Français', dir: 'ltr' },
+  { code: 'de', label: 'DE', nativeLabel: 'Deutsch', dir: 'ltr' },
+  { code: 'ja', label: 'JA', nativeLabel: '日本語', dir: 'ltr' },
+  { code: 'zh', label: 'ZH', nativeLabel: '中文', dir: 'ltr' },
+  { code: 'ko', label: 'KO', nativeLabel: '한국어', dir: 'ltr' },
 ];
+
+export const VALID_LOCALES = new Set<string>(LOCALES.map((l) => l.code));
 
 const DICTIONARIES: Record<Locale, Messages> = {
   en,
   ar,
   es,
+  fr,
+  de,
+  ja,
+  zh,
+  ko,
 };
 
 function resolvePath(obj: unknown, path: string): string | undefined {
